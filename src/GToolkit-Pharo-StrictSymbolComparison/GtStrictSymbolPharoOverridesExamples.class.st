@@ -1,0 +1,109 @@
+"
+I check Pharo methods that GToolkit-PharoBasePatch-StrictSymbol-Overrides replaces, where a name read as a String (from a file, a directory name or a signature) meets a Symbol.
+With strict String/Symbol comparison the examples fail without the overrides; with strict comparison off they pass with or without them.
+"
+Class {
+	#name : #GtStrictSymbolPharoOverridesExamples,
+	#superclass : #Object,
+	#traits : 'TAssertable',
+	#classTraits : 'TAssertable classTrait',
+	#category : #'GToolkit-Pharo-StrictSymbolComparison-Examples'
+}
+
+{ #category : #private }
+GtStrictSymbolPharoOverridesExamples >> classDefinitionInFileTreePackage: aPackageName category: aCategory [
+	"Answer the class definition of the class Foo of a FileTree package in a memory file system,
+	as MCFileTreeStCypressReader reads it: properties.json gives the category and the type as Strings"
+
+	| fileSystem packageDirectory |
+	fileSystem := FileSystem memory.
+	packageDirectory := fileSystem root / (aPackageName , '.package').
+	(packageDirectory / 'Foo.class') ensureCreateDirectory.
+	(packageDirectory / '.filetree')
+		writeStreamDo: [ :aStream | aStream nextPutAll: '{"noMethodMetaData" : true, "separateMethodMetaAndSource" : false, "useCypressPropertiesFile" : true}' ].
+	(packageDirectory / 'properties.json')
+		writeStreamDo: [ :aStream | aStream nextPutAll: '{ }' ].
+	(packageDirectory / 'Foo.class' / 'properties.json')
+		writeStreamDo: [ :aStream | 
+			aStream
+				nextPutAll: '{"category" : "';
+				nextPutAll: aCategory;
+				nextPutAll: '", "classinstvars" : [ ], "classvars" : [ ], "commentStamp" : "", "instvars" : [ ], "name" : "Foo", "pools" : [ ], "super" : "Object", "type" : "normal" }' ].
+	(packageDirectory / 'Foo.class' / 'README.md')
+		writeStreamDo: [ :aStream | aStream nextPutAll: 'A class' ].
+	^ (MCFileTreeStCypressReader on: fileSystem root fileName: packageDirectory basename) definitions
+		detect: [ :each | each isClassDefinition ]
+]
+
+{ #category : #'examples - Iceberg' }
+GtStrictSymbolPharoOverridesExamples >> commitDiffKeepsExistingPackageNode [
+	"Building the tree of a commit diff, the package of a changed file is imported once:
+	the package name comes from the directory name (a String), the package node has a Symbol key"
+
+	<gtExample>
+	<return: #IceNode>
+	| aPackageName repository importer root packageNode |
+	aPackageName := self class package name.
+	repository := IceRepository registeredRepositoryIncludingPackage: self class package.
+	importer := IceGitChangeImporter new
+			version: repository headCommit;
+			yourself.
+	root := IceNode value: nil.
+	packageNode := root addChild: (IcePackageDefinition named: aPackageName).
+	importer
+		ensurePackageFromDirectory: FileSystem memory root / aPackageName
+		inParentNode: root.
+	self assert: root children size equals: 1.
+	self assert: root children first identicalTo: packageNode.
+	^ root
+]
+
+{ #category : #'examples - FFI' }
+GtStrictSymbolPharoOverridesExamples >> ffiNullArgumentInStrictResolutionMode [
+	"NULL in a literal-array signature is read as the Symbol #NULL; in strict resolution mode it is a void pointer"
+
+	<gtExample>
+	<return: #FFIVoid>
+	| callout argument type |
+	callout := FFICallout new
+			requestor: self class;
+			yourself.
+	argument := ((FFIFunctionParser new requestor: callout)
+			parseNamedFunction: #(long time(NULL))) arguments first.
+	self assert: argument value equals: #NULL.
+	type := FFIStrictResolutionMode new
+			resolveUndeclaredTypeForArgument: argument
+			withResolver: callout.
+	self assert: type class equals: FFIVoid.
+	self assert: type pointerArity equals: 1.
+	^ type
+]
+
+{ #category : #'examples - FileTree' }
+GtStrictSymbolPharoOverridesExamples >> fileTreeClassDefinitionWithTag [
+	"The tag of a class is the rest of its category after the package name"
+
+	<gtExample>
+	<return: #MCClassDefinition>
+	| definition |
+	definition := self classDefinitionInFileTreePackage: 'Foo-Bar' category: 'Foo-Bar-Baz'.
+	self assert: definition type equals: #normal.
+	self assert: definition tagName equals: #Baz.
+	self assert: definition category equals: #'Foo-Bar-Baz'.
+	^ definition
+]
+
+{ #category : #'examples - FileTree' }
+GtStrictSymbolPharoOverridesExamples >> fileTreeClassDefinitionWithoutTag [
+	"A class whose category is the package name has no tag, and its type gives its layout"
+
+	<gtExample>
+	<return: #MCClassDefinition>
+	| definition |
+	definition := self classDefinitionInFileTreePackage: 'Foo-Bar' category: 'Foo-Bar'.
+	self assert: definition type equals: #normal.
+	self assert: (ObjectLayout layoutForType: definition type) equals: FixedLayout.
+	self assert: definition tagName equals: nil.
+	self assert: definition category equals: #'Foo-Bar'.
+	^ definition
+]
