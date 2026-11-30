@@ -209,6 +209,27 @@ GtStrictSymbolPharoOverridesExamples >> setterIsClassifiedAsAccessing [
 	^ classifier
 ]
 
+{ #category : #'examples - Metacello' }
+GtStrictSymbolPharoOverridesExamples >> staleMemberMapIsBuiltAgain [
+	"A packages spec whose member map was cached with Symbol keys (before the overrides were loaded): the strict setup clears it, and
+	the map built again finds the package by its name"
+
+	<gtExample>
+	<return: #MetacelloPackagesSpec>
+	| spec package |
+	spec := MetacelloPackagesSpec new.
+	package := MetacelloPackageSpec new
+			name: 'Foo-Core';
+			yourself.
+	spec add: package.
+	spec instVarNamed: #memberMap put: (Dictionary new at: #'Foo-Core' put: package; yourself).
+	GtStrictSymbolInstallation new clearMetacelloMemberMaps.
+	self assert: (spec instVarNamed: #memberMap) isNil.
+	self assert: (spec packageNamed: 'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
+	self assert: (spec packageNamed: #'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
+	^ spec
+]
+
 { #category : #'examples - tools' }
 GtStrictSymbolPharoOverridesExamples >> timezoneAliases [
 	"Timezone ids are usually Strings, the GMT and central European aliases are Symbols"

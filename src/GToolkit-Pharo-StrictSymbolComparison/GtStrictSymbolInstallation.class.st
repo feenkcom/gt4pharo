@@ -7,6 +7,15 @@ Class {
 	#category : #'GToolkit-Pharo-StrictSymbolComparison-Installation'
 }
 
+{ #category : #'managing - steps' }
+GtStrictSymbolInstallation >> clearMetacelloMemberMaps [
+	"Metacello member lists cache their members by name (MetacelloMemberListSpec>>#map). A map cached before the strict comparison
+	overrides were loaded has Symbol keys, while the overrides key and look up the maps by Strings: clear the cached maps, so that
+	they are built again with the loaded code when they are next used"
+
+	MetacelloMemberListSpec allSubInstancesDo: [ :each | each clearMemberMap ]
+]
+
 { #category : #refactoring }
 GtStrictSymbolInstallation >> createExtensionPackage [
 
