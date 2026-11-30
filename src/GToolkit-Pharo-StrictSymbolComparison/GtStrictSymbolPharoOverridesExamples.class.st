@@ -10,6 +10,26 @@ Class {
 	#category : #'GToolkit-Pharo-StrictSymbolComparison-Examples'
 }
 
+{ #category : #'examples - refactorings' }
+GtStrictSymbolPharoOverridesExamples >> addedParameterNameAvoidsTemporaries [
+	"Adding a parameter named like a temporary (temporary names are Symbols, the generated names Strings) gives a fresh name"
+
+	<gtExample>
+	<return: #ByteString>
+	| aName |
+	aName := RBAddParameterRefactoring new
+			safeVariableNamed: 'anObject'
+			for: (RBNamespace new classFor: Object)
+			temporaries: #(#anObject).
+	self assert: aName equals: 'anObject1'.
+	self
+		assert: (RBAddParameterRefactoring new
+				safeVariableNameFor: (RBNamespace new classFor: Object)
+				temporaries: #(#anObject #anObject1))
+		equals: 'anObject2'.
+	^ aName
+]
+
 { #category : #private }
 GtStrictSymbolPharoOverridesExamples >> classDefinitionInFileTreePackage: aPackageName category: aCategory [
 	"Answer the class definition of the class Foo of a FileTree package in a memory file system,
@@ -35,6 +55,26 @@ GtStrictSymbolPharoOverridesExamples >> classDefinitionInFileTreePackage: aPacka
 		detect: [ :each | each isClassDefinition ]
 ]
 
+{ #category : #'examples - refactorings' }
+GtStrictSymbolPharoOverridesExamples >> classVariableWriterIsAbstracted [
+	"Moving code that assigns a class variable to another class (extract method object): the assigned name is a Symbol,
+	the class variable names of the refactoring are Strings. The assignment must be turned into a setter"
+
+	<gtExample>
+	<return: #RBAbstractVariablesRefactoring>
+	| model refactoring |
+	model := RBNamespace new.
+	refactoring := RBAbstractVariablesRefactoring
+			model: model
+			abstractVariablesIn: (RBParser parseExpression: 'Pi := 3')
+			from: (model classFor: Float)
+			toAll: {model classFor: Object}
+			ignoring: nil.
+	self assert: refactoring gtHasClassVariablesToAbstract.
+	self assert: (refactoring instVarNamed: #classVarWriters) asArray equals: #(#Pi).
+	^ refactoring
+]
+
 { #category : #'examples - Iceberg' }
 GtStrictSymbolPharoOverridesExamples >> commitDiffKeepsExistingPackageNode [
 	"Building the tree of a commit diff, the package of a changed file is imported once:
@@ -56,6 +96,20 @@ GtStrictSymbolPharoOverridesExamples >> commitDiffKeepsExistingPackageNode [
 	self assert: root children size equals: 1.
 	self assert: root children first identicalTo: packageNode.
 	^ root
+]
+
+{ #category : #'examples - tools' }
+GtStrictSymbolPharoOverridesExamples >> debuggerCreatesSetterForInstanceVariable [
+	"The debugger's Create action for a message not understood: value: on a class with an instance variable value is a setter"
+
+	<gtExample>
+	<return: #DynamicMessageImplementor>
+	| implementor |
+	implementor := DynamicMessageImplementor
+			for: (Message selector: #value: argument: 1)
+			in: Association.
+	self assert: implementor isMessageASetter.
+	^ implementor
 ]
 
 { #category : #'examples - FFI' }
@@ -120,4 +174,37 @@ GtStrictSymbolPharoOverridesExamples >> primitiveErrorCodeIsDefinedByThePragma [
 	self assert: (ast defines: #ec).
 	self assert: (ast body statements first value whoDefines: #ec) identicalTo: ast.
 	^ ast
+]
+
+{ #category : #'examples - refactorings' }
+GtStrictSymbolPharoOverridesExamples >> reservedNamesAreNotVariableNames [
+	"A typed name (a String) that is a reserved literal (Symbols) is not a valid instance variable name"
+
+	<gtExample>
+	<return: #ReIsValidInstanceVariableName>
+	| condition |
+	self assert: (RBCondition checkInstanceVariableName: 'self' in: Object) not.
+	self assert: (RBCondition checkInstanceVariableName: 'alpha' in: Object).
+	condition := ReIsValidInstanceVariableName new
+			name: 'self';
+			yourself.
+	self assert: condition check not.
+	self
+		assert: (ReIsValidInstanceVariableName new
+				name: 'alpha';
+				yourself) check.
+	^ condition
+]
+
+{ #category : #'examples - tools' }
+GtStrictSymbolPharoOverridesExamples >> setterIsClassifiedAsAccessing [
+	"Auto-categorize: the selector without its colon is a String, the instance variable names are Symbols"
+
+	<gtExample>
+	<return: #MethodClassifier>
+	| classifier |
+	classifier := MethodClassifier new.
+	classifier protocolAccessorFor: Association >> #value:.
+	self assert: classifier protocol equals: 'accessing'.
+	^ classifier
 ]
