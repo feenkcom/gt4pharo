@@ -7,16 +7,10 @@ Class {
 	#category : #'GToolkit-Pharo-Coder-Examples-Coders'
 }
 
-{ #category : #cleanup }
-GtPharoPackagesCoderExamples >> cleanUp [
-	environment ifNotNil: [ :anEnvironment | anEnvironment removeFromSystem ]
-]
-
 { #category : #examples }
 GtPharoPackagesCoderExamples >> packagesCoderOnManyPackages [
 	| aCoder |
 	<gtExample>
-	<after: #cleanUp>
 
 	environment := GtPharoDummyEnvironment withPackages: 2 classes: 2.
 

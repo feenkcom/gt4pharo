@@ -32,15 +32,18 @@ GtRBPackageClassRefactoring >> applicabilityPreconditions [
 
 { #category : #transforming }
 GtRBPackageClassRefactoring >> basicTransform [
-	self packageOrganizer
-		packageNamed: packageName asSymbol
-		ifAbsent: [ self model changes addChange: (GtRBAddPackageChange packageName: packageName) ].
+	| destinationPackage destinationTag |
+	destinationPackage := packageName asSymbol.
+	destinationTag := tagName isEmptyOrNil ifFalse: [ tagName ].
+	(self model includesPackageNamed: destinationPackage)
+		ifFalse: [ self model addPackageNamed: destinationPackage ].
+	self model
+		repackage: class
+		in: destinationPackage
+		tag: destinationTag.
 	class
-		category: packageName
-				, ((tagName isNil or: [ tagName isEmpty ])
-						ifTrue: [ '' ]
-						ifFalse: [ '-' , tagName ]).
-	self model defineClass: class gtDefinitionString
+		packageName: destinationPackage;
+		tagName: destinationTag
 ]
 
 { #category : #'initialize-release' }

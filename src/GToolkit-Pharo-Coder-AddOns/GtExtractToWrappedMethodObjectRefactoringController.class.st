@@ -9,7 +9,9 @@ Class {
 		'actions',
 		'generatedConstructorSelector',
 		'constructorSelector',
-		'initialClassName'
+		'initialClassName',
+		'packageName',
+		'tagName'
 	],
 	#category : #'GToolkit-Pharo-Coder-AddOns-Extract method'
 }
@@ -60,7 +62,9 @@ GtExtractToWrappedMethodObjectRefactoringController >> category [
 
 { #category : #accessing }
 GtExtractToWrappedMethodObjectRefactoringController >> category: aSymbol [
-	category := aSymbol
+	category := aSymbol.
+	packageName := nil.
+	tagName := nil
 ]
 
 { #category : #accessing }
@@ -71,6 +75,17 @@ GtExtractToWrappedMethodObjectRefactoringController >> className [
 { #category : #accessing }
 GtExtractToWrappedMethodObjectRefactoringController >> className: aSymbol [
 	className := aSymbol
+]
+
+{ #category : #private }
+GtExtractToWrappedMethodObjectRefactoringController >> configureClassPlacementOf: aRefactoring [
+	| behavior |
+	category ifNotNil: [ ^ aRefactoring category: category ].
+	packageName ifNotNil: [ ^ aRefactoring package: packageName tag: tagName ].
+	behavior := sourceCoderViewModel behavior.
+	aRefactoring
+		package: behavior package name
+		tag: (behavior packageTag isRoot ifFalse: [ behavior packageTag name ])
 ]
 
 { #category : #private }
@@ -172,35 +187,43 @@ GtExtractToWrappedMethodObjectRefactoringController >> methodObjectSelectorFor: 
 ]
 
 { #category : #accessing }
+GtExtractToWrappedMethodObjectRefactoringController >> package: aPackageName tag: aTagName [
+	packageName := aPackageName.
+	tagName := aTagName.
+	category := nil
+]
+
+{ #category : #accessing }
 GtExtractToWrappedMethodObjectRefactoringController >> refactoring [
-	| model |
+	| model refactoring |
 	model := self createModel.
-	^ GtExtractToWrappedMethodObjectRefactoring new
-		model: model;
-		extract: self extractionInterval
-			from: sourceCoderViewModel selector
-			in: (model classFor: sourceCoderViewModel behavior);
-		className: self className;
-		superclass: self superclass;
-		category: self category;
-		setOption: #splitVariableLifetimes toUse: [ true ];
-		setOption: #variablesToMove
-			toUse: [ :potential :ref | self variablesToMove: potential ];
-		setOption: #newVariableName
-			toUse: [ :oldName :ref | self variableNameFor: oldName ];
-		setOption: #wrappedReceiver
-			toUse: [ :receivers :ref | self wrappedReceiverFrom: receivers ];
-		setOption: #wrappedMethodName
-			toUse: [ :methodName :ref | self wrappedMethodName: methodName in: ref ];
-		setOption: #selfArgumentName toUse: [ :ref | self selfArgumentName ];
-		setOption: #selectVariableToMoveTo
-			toUse: [ :ref :cls :sel | receiver = 'self' ifTrue: [ self selfArgumentName ] ifFalse: [ receiver ] ];
-		setOption: #variableTypes
-			toUse: [ :ref :types :selected | 
-				potentialTypes := GtPrefixTree withAll: (types collect: [ :each | each name ]).
-				{ref model classNamed: self receiverClassName} ];
-		setOption: #methodProtocol toUse: [ :sel :ref | self wrappedMethodProtocol ];
-		yourself
+	refactoring := GtExtractToWrappedMethodObjectRefactoring new
+			model: model;
+			extract: self extractionInterval
+				from: sourceCoderViewModel selector
+				in: (model classFor: sourceCoderViewModel behavior);
+			className: self className;
+			superclass: self superclass;
+			setOption: #splitVariableLifetimes toUse: [ true ];
+			setOption: #variablesToMove
+				toUse: [ :potential :ref | self variablesToMove: potential ];
+			setOption: #newVariableName
+				toUse: [ :oldName :ref | self variableNameFor: oldName ];
+			setOption: #wrappedReceiver
+				toUse: [ :receivers :ref | self wrappedReceiverFrom: receivers ];
+			setOption: #wrappedMethodName
+				toUse: [ :methodName :ref | self wrappedMethodName: methodName in: ref ];
+			setOption: #selfArgumentName toUse: [ :ref | self selfArgumentName ];
+			setOption: #selectVariableToMoveTo
+				toUse: [ :ref :cls :sel | receiver = 'self' ifTrue: [ self selfArgumentName ] ifFalse: [ receiver ] ];
+			setOption: #variableTypes
+				toUse: [ :ref :types :selected | 
+					potentialTypes := GtPrefixTree withAll: (types collect: [ :each | each name ]).
+					{ref model classNamed: self receiverClassName} ];
+			setOption: #methodProtocol toUse: [ :sel :ref | self wrappedMethodProtocol ];
+			yourself.
+	self configureClassPlacementOf: refactoring.
+	^ refactoring
 ]
 
 { #category : #accessing }
@@ -240,16 +263,16 @@ GtExtractToWrappedMethodObjectRefactoringController >> renameActionForReceiver: 
 	action documentId: documentId.
 	action requestInitialFocus: true.
 	action package: sourceCoderViewModel behavior package name.
-	
-	sourceCoderViewModel behavior packageTag isRoot 
+
+	sourceCoderViewModel behavior packageTag isRoot
 		ifFalse: [ action tag: sourceCoderViewModel behavior packageTag name ].
-	
+
 	action selectAll: true.
 	action
 		when: GtRenameActionAnnouncement
 		do: [ :ann | 
 			ann eventType = #categoryUpdated
-				ifTrue: [ self category: action category.
+				ifTrue: [ self package: action package tag: action tag.
 					self addRefactoringPreview ].
 			ann eventType = #superclassUpdated
 				ifTrue: [ self superclass: action superclass.

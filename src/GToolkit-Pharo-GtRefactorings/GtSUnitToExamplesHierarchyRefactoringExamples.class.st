@@ -271,6 +271,35 @@ GtSUnitToExamplesHierarchyRefactoringExamples >> preservesHierarchyAndSource [
 ]
 
 { #category : #examples }
+GtSUnitToExamplesHierarchyRefactoringExamples >> stagingCopiesPreservePackageAndTag [
+	<gtExample>
+	| model packageName source hierarchy staging converter workingCopy |
+	model := GtRBNamespace new.
+	packageName := (self class package name , '-StagingPreview-'
+			, UUID new asString) asSymbol.
+	model
+		defineClass: 'TestCase << #GtPlacementPreviewTest slots: {#value}; package: '
+				, packageName storeString , '; tag: ''Staging-Tag'''.
+	source := model classNamed: #GtPlacementPreviewTest.
+	hierarchy := GtSUnitToExamplesHierarchyRefactoring
+			model: model
+			classMapping: (Dictionary with: source name -> #GtPlacementPreviewExamples).
+	staging := hierarchy stagingModelFor: {source name}.
+	converter := GtSUnitToExamplesRefactoring
+			model: model
+			from: source name
+			to: #GtPlacementPreviewExamples.
+	workingCopy := converter setupWorkingCopyOf: source.
+	{staging classNamed: source name.
+		workingCopy}
+		do: [ :copy | 
+			self assert: copy packageName equals: packageName.
+			self assert: copy tagName equals: 'Staging-Tag'.
+			self assert: copy instanceVariableNames asArray equals: #('value') ].
+	^ staging
+]
+
+{ #category : #examples }
 GtSUnitToExamplesHierarchyRefactoringExamples >> unsupportedChildDoesNotPublishChanges [
 	<gtExample>
 	| model source original before message refactoring |

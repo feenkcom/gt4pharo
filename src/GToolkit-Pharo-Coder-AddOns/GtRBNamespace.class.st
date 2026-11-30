@@ -4,6 +4,17 @@ Class {
 	#category : #'GToolkit-Pharo-Coder-AddOns-Refactoring - Base'
 }
 
+{ #category : #packages }
+GtRBNamespace >> addPackageNamed: aSymbol [
+	| change |
+	change := super addPackageNamed: aSymbol.
+	(newPackages at: aSymbol)
+		ifNil: [ newPackages
+				at: aSymbol
+				put: (self rbPackageClass existingNamed: aSymbol model: self) ].
+	^ change
+]
+
 { #category : #accessing }
 GtRBNamespace >> allImplementorsOfIncludingTraits: aSelector [
 	| implementers |

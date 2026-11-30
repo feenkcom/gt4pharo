@@ -45,16 +45,13 @@ GtRBAddClassChange >> asUndoOperation [
 
 { #category : #accessing }
 GtRBAddClassChange >> category [
-	^ properties
-		at: #category
-		ifPresent: [ :cat | 
-			properties
-				at: #packageTagName
-				ifPresent: [ :t | cat , '-' , t ]
-				ifAbsent: [ cat ] ]
-		ifAbsent: [ (self packageTagName
-				ifNil: [ self packageName ]
-				ifNotNil: [ :tag | self packageName , '-' , tag ]) ]
+	| placement tag |
+	placement := properties
+			at: #packageName
+			ifAbsent: [ properties at: #category ifAbsent: [ nil ] ].
+	placement ifNil: [ ^ nil ].
+	tag := properties at: #packageTagName ifAbsent: [ nil ].
+	^ tag isEmptyOrNil ifTrue: [ placement ] ifFalse: [ placement , '-' , tag ]
 ]
 
 { #category : #accessing }
@@ -262,9 +259,11 @@ GtRBAddClassChange >> package [
 { #category : #accessing }
 GtRBAddClassChange >> packageName [
 	^ (properties
-		at: #category
-		ifPresent: [ :cat | (self packageNameFor: cat) ifNil: [ cat ] ])
-		ifNotNil: [ :packageName | packageName asSymbol ]
+		at: #packageName
+		ifAbsent: [ properties
+				at: #category
+				ifPresent: [ :category | (self packageNameFor: category) ifNil: [ category ] ] ])
+		ifNotNil: [ :name | name asSymbol ]
 ]
 
 { #category : #convenience }
@@ -280,11 +279,14 @@ GtRBAddClassChange >> packageNameFor: aString [
 GtRBAddClassChange >> packageTagName [
 	^ properties
 		at: #packageTagName
-		ifAbsent: [ properties
-				at: #category
-				ifPresent: [ :cat | 
-					(self packageNameFor: cat)
-						ifNotNil: [ :packageName | packageName size = cat size ifFalse: [ cat allButFirst: packageName size + 1 ] ] ] ]
+		ifPresent: [ :tag | tag isEmptyOrNil ifTrue: [ nil ] ifFalse: [ tag ] ]
+		ifAbsent: [ (properties includesKey: #packageName)
+				ifTrue: [ nil ]
+				ifFalse: [ properties
+						at: #category
+						ifPresent: [ :category | 
+							(self packageNameFor: category)
+								ifNotNil: [ :name | name size = category size ifFalse: [ category allButFirst: name size + 1 ] ] ] ] ]
 ]
 
 { #category : #printing }
@@ -351,7 +353,7 @@ GtRBAddClassChange >> updateDefinitionFromMessage: aMessageSend [
 			key = 'classSlots:'
 				ifTrue: [ properties at: #classInstanceVariableNames put: (self namesInArray: arg) ].
 			key = 'category:' ifTrue: [ properties at: #category put: arg value ].
-			key = 'package:' ifTrue: [ properties at: #category put: arg value ].
+			key = 'package:' ifTrue: [ properties at: #packageName put: arg value ].
 			key = 'tag:' ifTrue: [ properties at: #packageTagName put: arg value ].
 			key = 'comment:' ifTrue: [ properties at: #comment put: arg value ] ]
 ]
