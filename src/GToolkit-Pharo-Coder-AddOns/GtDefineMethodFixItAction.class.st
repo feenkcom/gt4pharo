@@ -183,7 +183,7 @@ GtDefineMethodFixItAction >> methodSource [
 									ifFalse: [ 'anObject' ] ].
 					index := 0.
 					name := baseName.
-					[ variables includes: name ]
+					[ variables includesSameContentAs: name ]
 						whileTrue: [ index := index + 1.
 							name := baseName , index printString ].
 					variables add: name.

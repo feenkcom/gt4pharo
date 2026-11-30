@@ -42,7 +42,7 @@ GtRenameVariableController >> originalSourcePosition [
 
 { #category : #accessing }
 GtRenameVariableController >> refactoring [
-	self originalName = self newName
+	(self originalName sameContentAs: self newName)
 		ifTrue: [ ^ nil ].
 	^ self rename: self originalName to: self newName
 ]

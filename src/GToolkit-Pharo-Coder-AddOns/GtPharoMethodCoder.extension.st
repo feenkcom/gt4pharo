@@ -1564,7 +1564,7 @@ GtPharoMethodCoder >> safeVarNameBasedOn: aString in: ast [
 	localVars addAll: self behavior allInstVarNames.
 	name := aString.
 	index := 1.
-	[ localVars includes: name ]
+	[ localVars includesSameContentAs: name ]
 		whileTrue: [ name := aString , index printString.
 			index := index + 1 ].
 	^ name
