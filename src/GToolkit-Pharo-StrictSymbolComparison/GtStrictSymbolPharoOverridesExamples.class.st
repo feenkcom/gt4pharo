@@ -107,3 +107,17 @@ GtStrictSymbolPharoOverridesExamples >> fileTreeClassDefinitionWithoutTag [
 	self assert: definition category equals: #'Foo-Bar'.
 	^ definition
 ]
+
+{ #category : #'examples - AST' }
+GtStrictSymbolPharoOverridesExamples >> primitiveErrorCodeIsDefinedByThePragma [
+	"The error code name of <primitive: ... error: name> is a String literal; whoDefines: passes Symbols"
+
+	<gtExample>
+	<return: #OCMethodNode>
+	| ast |
+	ast := OCParser parseMethod: 'foo <primitive: 60 error: ec> ^ ec'.
+	self assert: (ast pragmas first defines: #ec).
+	self assert: (ast defines: #ec).
+	self assert: (ast body statements first value whoDefines: #ec) identicalTo: ast.
+	^ ast
+]

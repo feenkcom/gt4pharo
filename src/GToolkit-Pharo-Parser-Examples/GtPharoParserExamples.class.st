@@ -91,6 +91,22 @@ GtPharoParserExamples >> literalArrayNestingLevel [
 	^ ast
 ]
 
+{ #category : #'examples - defines' }
+GtPharoParserExamples >> nestedBlockParameterIsDefinedByBothBlocks [
+	"A block parameter that shadows the parameter of the outer block: both blocks define it. whoDefines: passes Symbols"
+
+	<gtExample>
+	<return: #GtPharoMethodNode>
+	| ast blocks |
+	ast := GtPharoParser parse: 'foo ^ [ :x | [ :x | x ] ]'.
+	blocks := OrderedCollection new.
+	ast allNodesOfType: GtPharoBlockNode do: [ :each | blocks add: each ].
+	self assert: blocks size equals: 2.
+	self assert: (blocks allSatisfy: [ :each | each defines: #x ]).
+	self assert: (blocks noneSatisfy: [ :each | each defines: #y ]).
+	^ ast
+]
+
 { #category : #'examples - nesting level' }
 GtPharoParserExamples >> parensNestingLevel [
 	<gtExample>
@@ -99,6 +115,19 @@ GtPharoParserExamples >> parensNestingLevel [
 		parse: '(1)'
 		startingAt: GtPharoParser startingStateForStatement.
 	self assert: ast nestingLevel = 1.
+	^ ast
+]
+
+{ #category : #'examples - defines' }
+GtPharoParserExamples >> primitiveErrorCodeIsDefinedByTheMethod [
+	"The error code name of a primitive pragma is a variable of the method"
+
+	<gtExample>
+	<return: #GtPharoMethodNode>
+	| ast |
+	ast := GtPharoParser parse: 'foo <primitive: 60 error: ec> ^ ec'.
+	self assert: (ast defines: #ec).
+	self assert: (ast defines: #other) not.
 	^ ast
 ]
 
