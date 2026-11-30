@@ -295,9 +295,12 @@ GtPharoIndex >> cachedSelectorsDo: aBlock [
 
 { #category : #private }
 GtPharoIndex >> classAdded: anAnnouncement [
+	"A class reshape announces an existing class as added again. Do not count it twice"
+
 	self
 		critical: [ | newName |
 			newName := anAnnouncement classAdded name.
+			(self isClassIndexed: newName) ifTrue: [ ^ self ].
 			globalCache add: newName.
 			self addClassWordsFor: newName ]
 ]
@@ -319,13 +322,18 @@ GtPharoIndex >> classRecompiled: anAnnouncement [
 
 { #category : #private }
 GtPharoIndex >> classRemoved: anAnnouncement [
+	"A class that does not exist anymore is dropped from the global cache whatever its weight is"
+
 	self
 		critical: [ | className |
 			className := (anAnnouncement classRemoved name
 					copyReplaceAll: 'AnObsolete'
 					with: '') asSymbol.
 			(globalCache nodeFor: className)
-				ifNotNil: [ :node | globalCache remove: className ].
+				ifNotNil: [ :node | 
+					(Smalltalk globals includesKey: className)
+						ifTrue: [ globalCache remove: className ]
+						ifFalse: [ globalCache remove: className weight: node weight ] ].
 			self removeClassWordsFor: className.
 			anAnnouncement classRemoved instanceSide
 				methodsDo: [ :each | self removeMethodFromCache: each ].
@@ -467,6 +475,21 @@ GtPharoIndex >> installedImplementersOf: aSelector [
 GtPharoIndex >> installedSendersOf: aSelector [
 	^ (self allSendersOf: aSelector) 
 		select: [ :each | each gtIsActive ]
+]
+
+{ #category : #private }
+GtPharoIndex >> isClassIndexed: aClassName [
+	"Answer whether the class name is already indexed, e.g., a class reshape announces an existing class as added again.
+	The class words of a class are added together with the class, so the first one is enough"
+
+	self
+		wordsIn: aClassName
+		do: [ :aWord | 
+			^ ((classWordCache nodeFor: aWord asLowercase)
+				ifNil: [ #() ]
+				ifNotNil: [ :aNode | aNode namesCollection ])
+				anySatisfy: [ :each | each sameContentAs: aClassName ] ].
+	^ false
 ]
 
 { #category : #testing }

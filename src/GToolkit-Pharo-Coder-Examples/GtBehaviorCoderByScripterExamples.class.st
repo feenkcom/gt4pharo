@@ -92,7 +92,6 @@ GtBehaviorCoderByScripterExamples >> checkAdviceLabelled: aString isOfferedIn: a
 { #category : #'examples - for class' }
 GtBehaviorCoderByScripterExamples >> classCoderForClass [
 	<gtExample>
-	<after: #cleanUp>
 	| aDummyClass aBehaviorCoder |
 	
 	environment := GtPharoDummyEnvironment withPackages: 2 classes: 2.

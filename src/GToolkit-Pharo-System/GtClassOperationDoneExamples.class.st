@@ -7,15 +7,9 @@ Class {
 	#category : #'GToolkit-Pharo-System'
 }
 
-{ #category : #cleanup }
-GtClassOperationDoneExamples >> cleanUp [
-	environment ifNotNil: [ :anEnvironment | anEnvironment removeFromSystem ]
-]
-
 { #category : #examples }
 GtClassOperationDoneExamples >> testClassRenameGeneratedWriteAnnouncements [
 	<gtExample>
-	<after: #cleanUp>
 	| realClass className classRenamed counter classRenamedCounter classRenameDone classRenameDoneCounter newClassName |
 	environment := GtPharoDummiesGenerator withPackages: 1 classes: 1.
 

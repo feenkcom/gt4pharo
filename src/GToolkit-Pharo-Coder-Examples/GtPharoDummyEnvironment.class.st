@@ -24,13 +24,9 @@ GtPharoDummyEnvironment class >> registerInCurrentExecutionEnvironment: aDummyEn
 	"Managed test or example runs remove dummy environments at their end.
 	Unmanaged runs and runs outside of a test environment keep them for exploration."
 
-	| anEnvironment aService |
-	anEnvironment := CurrentExecutionEnvironment value.
-	(anEnvironment isKindOf: TestExecutionEnvironment) ifFalse: [ ^ self ].
-	aService := anEnvironment
-			findService: GtPharoDummyEnvironmentTestService
-			ifAbsent: [ ^ self ].
-	aService register: aDummyEnvironment
+	GtPharoDummyEnvironmentTestService
+		serviceDo: [ :aService | aService register: aDummyEnvironment ]
+		ifAbsent: [ ^ self ]
 ]
 
 { #category : #'api - generation' }
