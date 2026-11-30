@@ -176,6 +176,23 @@ GtStrictSymbolPharoOverridesExamples >> primitiveErrorCodeIsDefinedByThePragma [
 	^ ast
 ]
 
+{ #category : #'examples - packages' }
+GtStrictSymbolPharoOverridesExamples >> renamedPackageTagIsFoundByItsName [
+	"A tag renamed with a typed name (a String) has a Symbol name, as tags created with #name: have.
+	The package is not registered and the rename announcement is suspended: the system does not see the rename"
+
+	<gtExample>
+	<return: #PackageTag>
+	| package tag |
+	package := Package named: 'GtStrictSymbolPharoOverridesExamplesPackage'.
+	tag := package ensureTag: #Alpha.
+	tag codeChangeAnnouncer suspendAllWhile: [ tag renameTo: 'Beta' ].
+	self assert: tag name equals: #Beta.
+	self assert: (package hasTag: #Beta).
+	self assert: (package tagNamed: #Beta ifAbsent: [ nil ]) identicalTo: tag.
+	^ tag
+]
+
 { #category : #'examples - refactorings' }
 GtStrictSymbolPharoOverridesExamples >> reservedNamesAreNotVariableNames [
 	"A typed name (a String) that is a reserved literal (Symbols) is not a valid instance variable name"
