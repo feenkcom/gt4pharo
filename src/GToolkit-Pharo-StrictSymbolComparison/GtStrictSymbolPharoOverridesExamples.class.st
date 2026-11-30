@@ -208,3 +208,15 @@ GtStrictSymbolPharoOverridesExamples >> setterIsClassifiedAsAccessing [
 	self assert: classifier protocol equals: 'accessing'.
 	^ classifier
 ]
+
+{ #category : #'examples - tools' }
+GtStrictSymbolPharoOverridesExamples >> timezoneAliases [
+	"Timezone ids are usually Strings, the GMT and central European aliases are Symbols"
+
+	<gtExample>
+	<return: #ZTimezone>
+	self assert: (ZTimezone id: 'UTC') equals: ZTimezone gmt.
+	self assert: (ZTimezone id: 'Z') equals: ZTimezone gmt.
+	self assert: (ZTimezone id: 'CEST') equals: ZTimezone defaultZoneCET.
+	^ ZTimezone id: 'UTC'
+]
