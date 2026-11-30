@@ -10,7 +10,9 @@ Class {
 		'variableNames',
 		'variableRenamers',
 		'firstRun',
-		'initialClassName'
+		'initialClassName',
+		'packageName',
+		'tagName'
 	],
 	#category : #'GToolkit-Pharo-Coder-AddOns-Extract method'
 }
@@ -85,7 +87,9 @@ GtExtractMethodObjectRefactoringController >> category [
 
 { #category : #accessing }
 GtExtractMethodObjectRefactoringController >> category: aSymbol [
-	category := aSymbol
+	category := aSymbol.
+	packageName := nil.
+	tagName := nil
 ]
 
 { #category : #accessing }
@@ -96,6 +100,17 @@ GtExtractMethodObjectRefactoringController >> className [
 { #category : #accessing }
 GtExtractMethodObjectRefactoringController >> className: aSymbol [
 	className := aSymbol
+]
+
+{ #category : #private }
+GtExtractMethodObjectRefactoringController >> configureClassPlacementOf: aRefactoring [
+	| behavior |
+	category ifNotNil: [ ^ aRefactoring category: category ].
+	packageName ifNotNil: [ ^ aRefactoring package: packageName tag: tagName ].
+	behavior := sourceCoderViewModel behavior.
+	aRefactoring
+		package: behavior package name
+		tag: (behavior packageTag isRoot ifFalse: [ behavior packageTag name ])
 ]
 
 { #category : #accessing }
@@ -153,6 +168,13 @@ GtExtractMethodObjectRefactoringController >> isReceiver: receiverNode [
 						and: [ aNode selector = #new ] ] ]
 ]
 
+{ #category : #accessing }
+GtExtractMethodObjectRefactoringController >> package: aPackageName tag: aTagName [
+	packageName := aPackageName.
+	tagName := aTagName.
+	category := nil
+]
+
 { #category : #private }
 GtExtractMethodObjectRefactoringController >> potentialReceivers [
 	^ OrderedCollection with: self receiver
@@ -171,14 +193,14 @@ GtExtractMethodObjectRefactoringController >> receiverRenamerOn: aVariable [
 			textualCoderViewModel: sourceCoderViewModel.
 	action documentId: documentId.
 	action package: sourceCoderViewModel behavior package name.
-	sourceCoderViewModel behavior packageTag isRoot 
+	sourceCoderViewModel behavior packageTag isRoot
 		ifFalse: [ action tag: sourceCoderViewModel behavior packageTag name ].
 	action selectAll: true.
 	action
 		when: GtRenameActionAnnouncement
 		do: [ :ann | 
 			ann eventType = #categoryUpdated
-				ifTrue: [ self category: action category.
+				ifTrue: [ self package: action package tag: action tag.
 					self addRefactoringPreview ].
 			ann eventType = #superclassUpdated
 				ifTrue: [ self superclass: action superclass.
@@ -206,6 +228,7 @@ GtExtractMethodObjectRefactoringController >> refactoring [
 			superclass: self superclass;
 			category: self category;
 			yourself.
+	self configureClassPlacementOf: refactoring.
 	refactoring
 		setOption: #variablesToMove toUse: [ :potential :ref | variables ];
 		setOption: #newVariableName

@@ -4,7 +4,8 @@ Class {
 	#instVars : [
 		'category',
 		'className',
-		'packageName'
+		'packageName',
+		'tagName'
 	],
 	#category : #'GToolkit-Pharo-Coder-AddOns-Extract method'
 }
@@ -16,6 +17,15 @@ GtExtractExampleFromSnippetToClassRefactoring class >> extract: anInterval from:
 		className: exampleClassName;
 		category: aSymbol;
 		packageName: packageName;
+		yourself
+]
+
+{ #category : #'instance creation' }
+GtExtractExampleFromSnippetToClassRefactoring class >> extract: anInterval from: aString into: aClassName package: aPackageName tag: aTagName [
+	^ self new
+		extract: anInterval from: aString;
+		className: aClassName;
+		package: aPackageName tag: aTagName;
 		yourself
 ]
 
@@ -74,7 +84,8 @@ GtExtractExampleFromSnippetToClassRefactoring >> createNewClassIfNecessary [
 						addClass: className
 						superclass: self defaultSuperclass
 						subclasses: #()
-						category: category) ]
+						package: packageName
+						tag: self packageTagName) ]
 ]
 
 { #category : #transforming }
@@ -106,6 +117,12 @@ GtExtractExampleFromSnippetToClassRefactoring >> gtDescription [
 ]
 
 { #category : #accessing }
+GtExtractExampleFromSnippetToClassRefactoring >> package: aPackageName tag: aTagName [
+	self packageName: aPackageName.
+	tagName := aTagName
+]
+
+{ #category : #accessing }
 GtExtractExampleFromSnippetToClassRefactoring >> packageName [
 	^ packageName
 ]
@@ -113,6 +130,15 @@ GtExtractExampleFromSnippetToClassRefactoring >> packageName [
 { #category : #accessing }
 GtExtractExampleFromSnippetToClassRefactoring >> packageName: aString [
 	packageName := aString asSymbol
+]
+
+{ #category : #accessing }
+GtExtractExampleFromSnippetToClassRefactoring >> packageTagName [
+	| prefix |
+	tagName ifNotNil: [ ^ tagName ].
+	prefix := packageName , '-'.
+	^ (category notNil and: [ category beginsWith: prefix ])
+		ifTrue: [ category allButFirst: prefix size ]
 ]
 
 { #category : #accessing }

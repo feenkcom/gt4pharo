@@ -144,7 +144,7 @@ GtExtractExampleFromSnippetController >> receiverInSend: send [
 
 { #category : #accessing }
 GtExtractExampleFromSnippetController >> refactoring [
-	| refactoring |
+	| refactoring placement |
 	self shouldCreateClass
 		ifFalse: [ refactoring := self refactoringClassForExistingClass
 					extract: self extractionInterval
@@ -161,12 +161,13 @@ GtExtractExampleFromSnippetController >> refactoring [
 				setOption: #variableTypes
 					toUse: [ :ref :types :selected | self getTypeForReceiverFor: ref from: types ].
 			^ refactoring ].
+	placement := packageForm packageAndTagName.
 	refactoring := self refactoringClass
 			extract: self extractionInterval
 			from: originalSource
 			into: exampleClass
-			category: packageForm category
-			package: packageForm packageAndTagName packageName.
+			package: placement packageName
+			tag: placement tagName.
 	refactoring
 		setOption: #selfArgumentName toUse: [ :ref | self selfArgumentName ];
 		setOption: #selectVariableToMoveTo toUse: [ :ref :cls :sel | receiver ];

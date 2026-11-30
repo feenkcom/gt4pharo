@@ -9,6 +9,23 @@ Class {
 }
 
 { #category : #examples }
+GtExtractMethodObjectRefactoringExamples >> extractMethodObjectIntoTaggedPackage [
+	<gtExample>
+	| refactoring packageName extractedClass |
+	packageName := self class package name , '-PlacementPreview-'
+			, UUID new asString.
+	refactoring := self refactoringForExtracting: #testMethodReturnLiteral.
+	refactoring
+		package: packageName tag: 'Placement-Tag';
+		primitiveExecute.
+	extractedClass := refactoring model classNamed: #NewClass.
+	self assert: extractedClass packageName asString equals: packageName.
+	self assert: extractedClass tagName equals: 'Placement-Tag'.
+	self assert: (extractedClass directlyDefinesMethod: #z).
+	^ extractedClass
+]
+
+{ #category : #examples }
 GtExtractMethodObjectRefactoringExamples >> methodObjectForTestMethod [
 	<gtExample>
 	| model selector cls |
