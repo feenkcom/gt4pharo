@@ -24,7 +24,6 @@ GtRestorePreviousLocalVersionExamples >> disableEpiceaDuring: aBlockClosure [
 GtRestorePreviousLocalVersionExamples >> methodWithLocalVersions [
 	| targetClass dummyMethod targetMethod |
 	<gtExample>
-	<after: #cleanUp>
 
 	environment := GtPharoDummiesGenerator new
 		amountOfPackages: 1;
