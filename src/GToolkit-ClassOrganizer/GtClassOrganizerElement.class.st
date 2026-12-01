@@ -27,10 +27,39 @@ GtClassOrganizerElement class >> open [
 ]
 
 { #category : #'private - building' }
+GtClassOrganizerElement >> dragItemsForRow: aRow [
+	| grabbedClass classes preview |
+	grabbedClass := aRow constraints infinite holder rowValue.
+	classes := classList selectedItems.
+	(classes identityIncludes: grabbedClass) ifFalse: [ classes := {grabbedClass} ].
+	preview := self newClassDragPreviewFor: grabbedClass.
+	classes size > 1
+		ifTrue: [ preview text: ('{1} classes' format: {classes size}) ].
+	^ classes
+		collect: [ :each | 
+			BlDragItem new
+				sourceElement: aRow;
+				domainObject: each;
+				stencil: [ each == grabbedClass
+						ifTrue: [ preview ]
+						ifFalse: [ BlElement new size: 0 @ 0 ] ] ]
+]
+
+{ #category : #'private - building' }
 GtClassOrganizerElement >> heading: aString [
 	^ BrLabel new
 		aptitude: BrGlamorousLabelAptitude new bold;
 		text: aString
+]
+
+{ #category : #'private - accessing' }
+GtClassOrganizerElement >> indexOfListedClass: aClass [
+	classList viewModel groups loadedGroups
+		do: [ :loadedGroup | 
+			| index |
+			index := loadedGroup group itemsProvider currentItems identityIndexOf: aClass.
+			index > 0 ifTrue: [ ^ loadedGroup headerIndex + index ] ].
+	^ 0
 ]
 
 { #category : #initialization }
@@ -64,39 +93,50 @@ GtClassOrganizerElement >> initialize [
 ]
 
 { #category : #'private - building' }
+GtClassOrganizerElement >> newClassDragPreviewFor: aClass [
+	^ BrLabel new
+		id: #classDragPreview;
+		aptitude: (BrGlamorousLabelAptitude new padding: (BlInsets all: 5)) + BrShadowAptitude;
+		beSmallSize;
+		opacity: 0.85;
+		margin: (BlInsets all: 5);
+		background: self theme default contentBackground;
+		geometry: (BlRoundedRectangleGeometry cornerRadius: 5);
+		fitContent;
+		text: aClass name
+]
+
+{ #category : #'private - building' }
+GtClassOrganizerElement >> newClassGroupFor: aTag [
+	^ BrGroup new
+		domainObject: aTag;
+		items: (aTag classes asArray sorted: #name ascending);
+		itemStencil: [ self newClassRow ];
+		itemDataBinder: [ :label :aClass | label text: aClass name ]
+]
+
+{ #category : #'private - building' }
 GtClassOrganizerElement >> newClassList [
-	| list |
-	list := BrColumnedList new matchParent.
-	list
-		rowStencil: ([ self newClassRow ] asStencilBuilder: BrListItemElementStencilBuilder).
-	list column
-		title: 'Class';
-		weight: 2;
-		cellStencil: [ BrColumnCellLabelStencil new asElement ];
-		dataBinder: [ :label :each | label text: each name ].
-	list column
-		title: 'Tag';
-		weight: 1;
-		cellStencil: [ BrColumnCellLabelStencil new asElement ];
-		dataBinder: [ :label :each | 
-			| tag |
-			tag := each packageTag.
-			label text: (tag isRoot ifTrue: [ 'Uncategorized' ] ifFalse: [ tag name ]) ].
-	list withHeaders.
-	^ list
+	^ BrGroupedList multiSelection
+		headerElementStencil: [ BrLabel new
+				aptitude: (BrGlamorousLabelAptitude new
+						bold;
+						foreground: self theme label metadataTextForeground);
+				beSmallSize;
+				margin: (BlInsets top: 6 left: 4) ];
+		headerDataBinder: [ :label :group | label text: group domainObject name ];
+		groups: #()
 ]
 
 { #category : #'private - building' }
 GtClassOrganizerElement >> newClassRow [
-	^ (BrGlamorousColumnedListSelectableRowElementStencilBuilder new
-		cellSpacing: BrColumn defaultCellSpacing;
-		asElement)
-		addEventHandler: (BlDragHandler new
-				liftItem: [ :row | 
-					BlDragItem new
-						sourceElement: row;
-						domainObject: row constraints infinite holder rowValue;
-						stencil: [ :item | (BrColumnCellLabelStencil new text: item domainObject name) asElement ] ])
+	^ BrLabel new
+		aptitude: BrGlamorousListLabelAptitude + BrGlamorousListItemAptitude;
+		beSmallSize;
+		hMatchParent;
+		vFitContent;
+		margin: (BlInsets left: 12 right: 4);
+		when: BlDragStartEvent do: [ :event | self onClassDragStart: event ]
 ]
 
 { #category : #'private - building' }
@@ -163,8 +203,22 @@ GtClassOrganizerElement >> onAddedToSceneGraph [
 GtClassOrganizerElement >> onClassChanged: anAnnouncement [
 	self
 		inUIProcessDo: [ ((anAnnouncement packagesAffected includes: sourcePackage)
-				or: [ classList items includes: anAnnouncement classAffected ])
+				or: [ (self indexOfListedClass: anAnnouncement classAffected) > 0 ])
 				ifTrue: [ self refreshClasses ] ]
+]
+
+{ #category : #'event handling' }
+GtClassOrganizerElement >> onClassDragStart: anEvent [
+	| row delegate |
+	row := anEvent currentTarget.
+	delegate := BlDragDelegate new
+			items: (self dragItemsForRow: row);
+			offset: 0 @ 0.
+	anEvent consumed: true.
+	row space
+		dispatchEvent: (BlSpaceDragLiftEvent new
+				dragDelegate: delegate;
+				position: anEvent position)
 ]
 
 { #category : #'private - updating' }
@@ -187,17 +241,18 @@ GtClassOrganizerElement >> onTagsChanged: anAnnouncement [
 
 { #category : #'private - updating' }
 GtClassOrganizerElement >> refreshClasses [
-	| classes selectedIndex |
-	classes := sourcePackage
+	| tags selectedClasses |
+	tags := sourcePackage
 			ifNil: [ #() ]
-			ifNotNil: [ sourcePackage definedClasses asArray sorted: #name ascending ].
-	selectedIndex := 0.
-	classList
-		selectedItemDo: [ :selected | selectedIndex := classes identityIndexOf: selected ].
+			ifNotNil: [ sourcePackage tags asArray sorted: #name ascending ].
+	selectedClasses := classList selectedItems asIdentitySet.
 	classList
 		deselectAll;
-		items: classes.
-	selectedIndex > 0 ifTrue: [ classList selectOne: selectedIndex ]
+		groups: (tags collect: [ :each | self newClassGroupFor: each ]).
+	selectedClasses
+		ifNotEmpty: [ classList
+				selectSeveral: ((1 to: classList maxSelectionIndex)
+						select: [ :index | selectedClasses includes: (classList viewModel itemAt: index) ]) ]
 ]
 
 { #category : #'private - updating' }
