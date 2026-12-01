@@ -114,7 +114,7 @@ GtRBNamespaceExamples >> defineClassWithLegacyCategory [
 	modelClass := model classNamed: #GtPackagePlacementPreview.
 	self assert: change category equals: category.
 	self assert: modelClass packageName equals: packageName asSymbol.
-	self assert: modelClass tagName equals: GtRBAddClassChange packageTag name.
+	self assert: modelClass tagName equals: GtRBAddClassChange packageTag name asString.
 	^ modelClass
 ]
 

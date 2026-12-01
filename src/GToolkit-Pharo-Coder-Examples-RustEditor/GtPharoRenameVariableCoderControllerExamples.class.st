@@ -107,7 +107,7 @@ GtPharoRenameVariableCoderControllerExamples >> installedController_forbiddenNam
 	aModel updateCurrentName: 'instA' source: self.
 	self assert: aModel isValid.
 	aController sourceCoderViewModel behavior allInstVarNames
-		reject: [ :each | each = 'instA' ]
+		reject: [ :each | each = #instA ]
 		thenDo: [ :each | 
 			aModel updateCurrentName: each source: self.
 			self assert: aModel isValid not ].

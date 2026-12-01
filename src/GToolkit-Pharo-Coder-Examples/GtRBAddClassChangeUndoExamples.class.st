@@ -183,7 +183,7 @@ GtRBAddClassChangeUndoExamples >> moveClassToTaggedPackageUndoRedo [
 				primitiveExecute.
 			model changes gtExecuteWithUndo.
 			movedClass := Smalltalk classNamed: className.
-			self assert: (movedClass instVarNames includes: 'placementValue').
+			self assert: (movedClass instVarNames includes: #placementValue).
 			destination := (self packageName , '-PlacementDestination') asSymbol.
 			[ model := GtRBNamespace new.
 			refactoring := GtRBMoveClassToPackageRefactoring
@@ -194,13 +194,13 @@ GtRBAddClassChangeUndoExamples >> moveClassToTaggedPackageUndoRedo [
 			refactoring primitiveExecute.
 			model changes gtExecuteWithUndo.
 			self assert: movedClass packageName equals: destination.
-			self assert: movedClass packageTagName equals: 'Placement-Tag'.
+			self assert: movedClass packageTagName equals: #'Placement-Tag'.
 			changeManager undoChange.
 			self assert: movedClass packageName equals: self packageName.
 			self assert: movedClass packageTag isRoot.
 			changeManager redoChange.
 			self assert: movedClass packageName equals: destination.
-			self assert: movedClass packageTagName equals: 'Placement-Tag'.
+			self assert: movedClass packageTagName equals: #'Placement-Tag'.
 			changeManager undoChange.
 			self assert: movedClass packageName equals: self packageName.
 			self assert: movedClass packageTag isRoot.
@@ -325,9 +325,9 @@ GtRBAddClassChangeUndoExamples >> traitRefactoringsPreserveTaggedPlacement [
 			assertPlacement := [ :hasTrait | 
 				target := Smalltalk classNamed: name.
 				self assert: target packageName equals: self packageName.
-				self assert: target packageTagName equals: 'Placement-Tag'.
-				self assert: (target instVarNames includes: 'value').
-				self assert: (target classSide instVarNames includes: 'classValue').
+				self assert: target packageTagName equals: #'Placement-Tag'.
+				self assert: (target instVarNames includes: #value).
+				self assert: (target classSide instVarNames includes: #classValue).
 				self assert: target hasTraitComposition equals: hasTrait ].
 			applyRefactoring := [ :aRefactoring | 
 				self assert: (aRefactoring model isKindOf: GtRBNamespace).

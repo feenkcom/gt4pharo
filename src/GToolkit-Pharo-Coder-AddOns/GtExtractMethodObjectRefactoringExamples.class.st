@@ -19,7 +19,7 @@ GtExtractMethodObjectRefactoringExamples >> extractMethodObjectIntoTaggedPackage
 		package: packageName tag: 'Placement-Tag';
 		primitiveExecute.
 	extractedClass := refactoring model classNamed: #NewClass.
-	self assert: extractedClass packageName asString equals: packageName.
+	self assert: extractedClass packageName equals: packageName.
 	self assert: extractedClass tagName equals: 'Placement-Tag'.
 	self assert: (extractedClass directlyDefinesMethod: #z).
 	^ extractedClass

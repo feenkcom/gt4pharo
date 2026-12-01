@@ -143,7 +143,7 @@ GtExtractSuperclassRefactoringExamples >> extractSuperclassInTaggedPackage [
 			tag: 'Placement-Tag'.
 	refactoring primitiveExecute.
 	superclass := model classNamed: #GtPlacementPreviewParent.
-	self assert: superclass packageName asString equals: packageName.
+	self assert: superclass packageName equals: packageName.
 	self assert: superclass tagName equals: 'Placement-Tag'.
 	self
 		assert: (model classNamed: #GtPlacementPreviewChild) superclass

@@ -222,7 +222,7 @@ GtBaseRefactoringExamples >> moveClassUsingLegacyCategory [
 	refactoring primitiveExecute.
 	class := model classNamed: self class name.
 	self assert: class packageName equals: destination package name.
-	self assert: class tagName equals: destination packageTag name.
+	self assert: class tagName equals: destination packageTag name asString.
 	self
 		assert: (model changes changes
 				anySatisfy: [ :change | change isKindOf: GtRBClassPackageChange ]).

@@ -77,14 +77,14 @@ GtRBAddClassWithVarsRefactoringExamples >> createTaggedClassWithVariablesAndSubc
 		primitiveExecute.
 	addedClass := model classNamed: #GtPlacementPreviewParent.
 	child := model classNamed: #GtPlacementPreviewChild.
-	self assert: addedClass packageName asString equals: packageName.
+	self assert: addedClass packageName equals: packageName.
 	self assert: addedClass tagName equals: 'Placement-Tag'.
 	self
 		assert: addedClass instanceVariableNames asArray
 		equals: #('placementValue').
 	self
 		assert: addedClass classVariableNames asArray
-		equals: #('GtPlacementPreviewSharedValue').
+		equals: #(#GtPlacementPreviewSharedValue).
 	self assert: child superclass equals: addedClass.
 	self
 		assert: (model changes changes
