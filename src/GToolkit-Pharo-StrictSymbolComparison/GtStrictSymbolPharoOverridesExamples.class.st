@@ -113,6 +113,23 @@ GtStrictSymbolPharoOverridesExamples >> debuggerCreatesSetterForInstanceVariable
 	^ implementor
 ]
 
+{ #category : #'examples - packages' }
+GtStrictSymbolPharoOverridesExamples >> emptyTagNameIsTheRootTag [
+	"Package>>#addClassTag: removes the package name from a category: the category 'Pkg-' gives the empty tag name #'', which is the root tag, as '' is.
+	The package is not registered"
+
+	<gtExample>
+	<return: #PackageTag>
+	| package tag |
+	package := Package named: 'GtStrictSymbolPharoOverridesExamplesPackage'.
+	tag := package addClassTag: 'GtStrictSymbolPharoOverridesExamplesPackage-'.
+	self assert: tag isRoot.
+	self assert: (package ensureTag: #'') identicalTo: tag.
+	self assert: (package ensureTag: '') identicalTo: tag.
+	self assert: package tags size equals: 1.
+	^ tag
+]
+
 { #category : #'examples - FFI' }
 GtStrictSymbolPharoOverridesExamples >> ffiNullArgumentInStrictResolutionMode [
 	"NULL in a literal-array signature is read as the Symbol #NULL; in strict resolution mode it is a void pointer"
@@ -177,6 +194,23 @@ GtStrictSymbolPharoOverridesExamples >> primitiveErrorCodeIsDefinedByThePragma [
 	^ ast
 ]
 
+{ #category : #'examples - Iceberg' }
+GtStrictSymbolPharoOverridesExamples >> projectTagsAreFoundByAStringKey [
+	"The .project files of some repositories (XML-*, Microdown) name their tags with the String key 'tags', the Pharo ones with #tags"
+
+	<gtExample>
+	<return: #IceBasicProject>
+	| project |
+	project := IceBasicProject new
+			properties: (STON fromString: '{''srcDirectory'':''src'',''tags'':[''XML'']}');
+			yourself.
+	self assert: project tags asArray equals: #('XML').
+	project addTag: 'Extra'.
+	self assert: project tags asArray equals: #('XML' 'Extra').
+	self assert: project properties size equals: 2.
+	^ project
+]
+
 { #category : #'examples - packages' }
 GtStrictSymbolPharoOverridesExamples >> renamedPackageTagIsFoundByItsName [
 	"A tag renamed with a typed name (a String) has a Symbol name, as tags created with #name: have.
@@ -225,6 +259,23 @@ GtStrictSymbolPharoOverridesExamples >> setterIsClassifiedAsAccessing [
 	classifier protocolAccessorFor: Association >> #value:.
 	self assert: classifier protocol equals: 'accessing'.
 	^ classifier
+]
+
+{ #category : #'examples - Monticello' }
+GtStrictSymbolPharoOverridesExamples >> stSnapshotWithAPostscriptIsRead [
+	"MCStReader reads the scripts of a Monticello .st snapshot, such as a postscript, with the selector of the script as a String"
+
+	<gtExample>
+	<return: #OrderedCollection>
+	| source definitions |
+	source := String
+			streamContents: [ :aStream | 
+				(MCStWriter on: aStream)
+					writeDefinitions: {MCPostscriptDefinition script: 'nil' packageName: 'Foo'} ].
+	definitions := (MCStReader on: source readStream) definitions.
+	self assert: (definitions collect: [ :each | each class ]) asArray equals: {MCPostscriptDefinition}.
+	self assert: definitions first script equals: 'nil'.
+	^ definitions
 ]
 
 { #category : #'examples - Metacello' }
@@ -299,4 +350,22 @@ GtStrictSymbolPharoOverridesExamples >> tonelPackageIsFoundByItsSymbolName [
 				ifAbsent: [ #absent ])
 		equals: #absent.
 	^ version
+]
+
+{ #category : #'examples - Monticello' }
+GtStrictSymbolPharoOverridesExamples >> uncategorizedTagNameIsTheRootTag [
+	"Tonel and FileTree files give the tag name as a String; 'Uncategorized' is the root tag, which definitions keep as nil"
+
+	<gtExample>
+	<return: #MCClassDefinition>
+	| classDefinition traitDefinition |
+	classDefinition := MCClassDefinition new.
+	classDefinition tagName: 'Uncategorized'.
+	self assert: classDefinition tagName isNil.
+	classDefinition tagName: 'Core'.
+	self assert: classDefinition tagName equals: #Core.
+	traitDefinition := MCClassTraitDefinition new.
+	traitDefinition tagName: 'Uncategorized'.
+	self assert: traitDefinition tagName isNil.
+	^ classDefinition
 ]
