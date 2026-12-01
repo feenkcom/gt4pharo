@@ -259,3 +259,44 @@ GtStrictSymbolPharoOverridesExamples >> timezoneAliases [
 	self assert: (ZTimezone id: 'CEST') equals: ZTimezone defaultZoneCET.
 	^ ZTimezone id: 'UTC'
 ]
+
+{ #category : #'examples - Metacello' }
+GtStrictSymbolPharoOverridesExamples >> tonelPackageIsFoundByItsSymbolName [
+	"A baseline names its packages with Symbols or Strings; the package directories of a Tonel repository give Strings"
+
+	<gtExample>
+	<return: #MCVersion>
+	| fileSystem packageDirectory repository version |
+	fileSystem := FileSystem memory.
+	packageDirectory := fileSystem root / 'Foo-Core'.
+	packageDirectory ensureCreateDirectory.
+	(packageDirectory / 'package.st')
+		writeStreamDo: [ :aStream | aStream nextPutAll: 'Package { #name : #''Foo-Core'' }' ].
+	(packageDirectory / 'Foo.class.st')
+		writeStreamDo: [ :aStream | aStream nextPutAll: 'Class {
+	#name : #Foo,
+	#superclass : #Object,
+	#category : #''Foo-Core''
+}
+' ].
+	repository := TonelRepository new directory: fileSystem root.
+	version := repository
+			packageNamed: #'Foo-Core'
+			ifPresent: [ :aVersion | aVersion ]
+			ifAbsent: [ nil ].
+	self assert: version notNil.
+	self assert: version package name equals: 'Foo-Core'.
+	self
+		assert: (repository
+				packageNamed: 'Foo-Core'
+				ifPresent: [ :aVersion | aVersion package name ]
+				ifAbsent: [ nil ])
+		equals: 'Foo-Core'.
+	self
+		assert: (repository
+				packageNamed: #'Foo-Other'
+				ifPresent: [ :aVersion | aVersion ]
+				ifAbsent: [ #absent ])
+		equals: #absent.
+	^ version
+]
