@@ -134,7 +134,7 @@ GtRenameController >> tab: forward [
 { #category : #private }
 GtRenameController >> updateName: aString [
 	newName := aString.
-	newName = self originalName
+	(newName sameContentAs: self originalName)
 		ifTrue: [ self removeRefactoringAttribute ]
 		ifFalse: [ self addRefactoringPreview ]
 ]

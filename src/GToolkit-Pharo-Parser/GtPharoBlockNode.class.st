@@ -56,7 +56,7 @@ GtPharoBlockNode >> compositeNodeVariables [
 
 { #category : #testing }
 GtPharoBlockNode >> defines: aString [
-	^ variables anySatisfy: [ :each | each name value = aString ]
+	^ variables anySatisfy: [ :each | each name value sameContentAs: aString ]
 ]
 
 { #category : #accessing }
