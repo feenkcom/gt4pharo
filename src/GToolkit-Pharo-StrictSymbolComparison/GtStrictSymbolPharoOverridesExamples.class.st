@@ -82,11 +82,12 @@ GtStrictSymbolPharoOverridesExamples >> commitDiffKeepsExistingPackageNode [
 
 	<gtExample>
 	<return: #IceNode>
-	| aPackageName repository importer root packageNode |
+	| aPackageName version importer root packageNode |
 	aPackageName := self class package name.
-	repository := IceRepository registeredRepositoryIncludingPackage: self class package.
+	version := IceGitCommit new.
+	version instVarNamed: #writerClass put: IceLibgitTonelWriter.
 	importer := IceGitChangeImporter new
-			version: repository headCommit;
+			version: version;
 			yourself.
 	root := IceNode value: nil.
 	packageNode := root addChild: (IcePackageDefinition named: aPackageName).
