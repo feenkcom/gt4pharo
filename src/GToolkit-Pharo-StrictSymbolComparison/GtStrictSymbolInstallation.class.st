@@ -33,6 +33,8 @@ GtStrictSymbolInstallation >> enableStrictSymbolComparison [
 	self initializeFfiCallout.
 	self registerStartup.
 	self installStringAndSymbolEquals.
+	self patchIcebergRepositories.
+	self clearMetacelloMemberMaps
 ]
 
 { #category : #'managing - steps' }
