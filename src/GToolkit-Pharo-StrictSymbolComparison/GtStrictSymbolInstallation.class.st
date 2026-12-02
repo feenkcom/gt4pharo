@@ -30,20 +30,13 @@ GtStrictSymbolInstallation >> enableStrictSymbolComparison [
 
 	self refactorSymbol.
 	self switchSymbolTables.
-	self initializeFfiCallout.
 	self registerStartup.
 	self installStringAndSymbolEquals.
 	self patchIcebergRepositories.
 	self clearMetacelloMemberMaps
 ]
 
-{ #category : #'managing - steps' }
-GtStrictSymbolInstallation >> initializeFfiCallout [
-
-	FFICallout initializeTypeAliases.
-]
-
-{ #category : #refactoring }
+{ #category : #managing }
 GtStrictSymbolInstallation >> installFromFile: aFileReference [
 
 	"self createExtensionPackage."
@@ -54,7 +47,6 @@ GtStrictSymbolInstallation >> installFromFile: aFileReference [
 	self refactorWeakSetReferences."
 	self refactorSymbol.
 	self switchSymbolTables.
-	self initializeFfiCallout.
 	self registerStartup.
 	"self replaceLepiterDatabase."
 	self installStringAndSymbolEquals.
@@ -127,26 +119,6 @@ GtStrictSymbolInstallation >> refactorDictionaryReferences [
 GtStrictSymbolInstallation >> refactorEqualityCalls [
 
 	statsSummary refactorAll
-]
-
-{ #category : #refactoring }
-GtStrictSymbolInstallation >> refactorOCAbstractMethodScope [
-
-	(OCAbstractMethodScope hasSlotNamed: #tempVectorName) ifFalse:
-		[ OCAbstractMethodScope addSlot: #tempVectorName ].
-	OCAbstractMethodScope 
-		compile: 'id: int
-	<gtPharoPatch: #StrictComparison>
-	id := int.
-	tempVectorName := (''0vector'', id asString) asSymbol.'
-		classified: 'accessing'.
-	OCAbstractMethodScope 
-		compile: 'tempVectorName
-	<gtPharoPatch: #StrictComparison>
-	"the name of the tempVector is not a valid name of a temp variable
-	 This way we avoid name clashes "
-	^ tempVectorName ifNil: [ tempVectorName := (''0vector'', id asString) asSymbol ]'
-		classified: 'temp vars - vector'
 ]
 
 { #category : #refactoring }
