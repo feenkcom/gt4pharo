@@ -7,13 +7,13 @@ OCLiteralValueNode >> gtIsBaselineName [
 		at: ('BaselineOf' , self value) asSymbol
 		ifAbsent: [ ^ false ].
 	self withAllParents first
-		nodesDo: [ :each | 
-			(each value isString and: [ each value = self value ])
+		nodesDo: [ :each |
+			(each value isString and: [ each value sameContentAs: self value ])
 				ifTrue: [ each parent isMessage
 						ifTrue: [ | index |
 							index := each parent arguments identityIndexOf: each.
 							index > 0
-								ifTrue: [ (each parent selectorParts at: index) = 'package:' ifTrue: [ ^ false ] ] ] ] ].
+								ifTrue: [ (each parent selectorParts at: index) = #package: ifTrue: [ ^ false ] ] ] ] ].
 	^ true
 ]
 
@@ -22,13 +22,13 @@ OCLiteralValueNode >> gtIsBaselinePackageName [
 	self value isString ifFalse: [ ^ false ].
 	self packageOrganizer packageNamed: self value ifAbsent: [ ^ false ].
 	self withAllParents first
-		nodesDo: [ :each | 
+		nodesDo: [ :each |
 			(each isLiteralNode
-				and: [ each value isString and: [ each value = self value ] ])
+				and: [ each value isString and: [ each value sameContentAs: self value ] ])
 				ifTrue: [ each parent isMessage
 						ifTrue: [ | index |
 							index := each parent arguments identityIndexOf: each.
 							index > 0
-								ifTrue: [ (each parent selectorParts at: index) = 'baseline:' ifTrue: [ ^ false ] ] ] ] ].
+								ifTrue: [ (each parent selectorParts at: index) = #baseline: ifTrue: [ ^ false ] ] ] ] ].
 	^ true
 ]

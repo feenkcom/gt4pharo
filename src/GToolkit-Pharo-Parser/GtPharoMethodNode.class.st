@@ -44,7 +44,7 @@ GtPharoMethodNode >> defines: aString [
 			each selectorParts first source = 'primitive:'
 				ifTrue: [ each selectorParts
 						keysAndValuesDo: [ :i :keyword | 
-							(keyword source = 'error:' and: [ (each values at: i) source = aString ])
+							(keyword source = 'error:' and: [ (each values at: i) source sameContentAs: aString ])
 								ifTrue: [ ^ true ] ] ] ].
 	^ false
 ]

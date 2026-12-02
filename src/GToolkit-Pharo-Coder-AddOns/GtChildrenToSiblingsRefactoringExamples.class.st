@@ -10,7 +10,6 @@ Class {
 { #category : #examples }
 GtChildrenToSiblingsRefactoringExamples >> changeAllSubclasses [
 	<gtExample>
-	<after: #cleanUp>
 	| refactoring realClass subclass |
 	self setUp.
 	realClass := self realClass.
@@ -37,7 +36,6 @@ GtChildrenToSiblingsRefactoringExamples >> changeAllSubclasses [
 { #category : #examples }
 GtChildrenToSiblingsRefactoringExamples >> changeNoSubclasses [
 	<gtExample>
-	<after: #cleanUp>
 	| refactoring realClass subclass |
 	self setUp.
 	realClass := self realClass.
@@ -56,11 +54,6 @@ GtChildrenToSiblingsRefactoringExamples >> changeNoSubclasses [
 	self assert: realClass selectors isEmpty.
 	self assert: realClass classSide selectors isEmpty.
 	^ refactoring model
-]
-
-{ #category : #private }
-GtChildrenToSiblingsRefactoringExamples >> cleanUp [
-	environment ifNotNil: [ :anEnvironment | anEnvironment removeFromSystem ]
 ]
 
 { #category : #private }
@@ -86,7 +79,6 @@ GtChildrenToSiblingsRefactoringExamples >> setUp [
 { #category : #examples }
 GtChildrenToSiblingsRefactoringExamples >> undoChangeAllSubclasses [
 	<gtExample>
-	<after: #cleanUp>
 	| realClass |
 	self changeAllSubclasses.
 	GtRefactoryChangeManager instance undoChange.
@@ -99,7 +91,6 @@ GtChildrenToSiblingsRefactoringExamples >> undoChangeAllSubclasses [
 { #category : #examples }
 GtChildrenToSiblingsRefactoringExamples >> undoChangeNoSubclasses [
 	<gtExample>
-	<after: #cleanUp>
 	| realClass |
 	self changeNoSubclasses.
 	GtRefactoryChangeManager instance undoChange.

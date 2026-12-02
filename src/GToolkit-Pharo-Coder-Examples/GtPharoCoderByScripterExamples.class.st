@@ -15,7 +15,6 @@ Class {
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> abstractForSlotInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self startWithMenuOnInstVar1Slot.
 	self
@@ -670,7 +669,6 @@ GtPharoCoderByScripterExamples >> bigMethodReference [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> bulkRenameUpdatesIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter class |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	class := environment anyDummyRootClass realClass.
@@ -810,7 +808,6 @@ GtPharoCoderByScripterExamples >> bulkRenameUpdatesIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> cancelRenameClassInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self startRenamingClassInIndex.
 	scripter
@@ -831,7 +828,6 @@ GtPharoCoderByScripterExamples >> cancelRenameClassInIndex [
 { #category : #'examples - coder' }
 GtPharoCoderByScripterExamples >> changeMethodProtocol [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self dummyClassWithMethod1Expanded.
 	scripter
@@ -917,7 +913,6 @@ GtPharoCoderByScripterExamples >> changeMethodProtocolAndUndo [
 { #category : #'examples - coder' }
 GtPharoCoderByScripterExamples >> changeMethodToClassSide [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self dummyClassWithMethod1Expanded.
 	scripter
@@ -1023,7 +1018,6 @@ GtPharoCoderByScripterExamples >> changeMethodToClassSideAndUndo [
 { #category : #'examples - coder' }
 GtPharoCoderByScripterExamples >> changeMethodToInstanceSide [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyClass realClass class >> #classMethod1.
@@ -1383,7 +1377,6 @@ GtPharoCoderByScripterExamples >> checkSlotsUpdateAfterClassChange [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> classHierarchyInIndexUpdatesClassListOnClassChanges [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter cls package packages |
 	scripter := self setupForPackageTests.
 	packages := environment dummyPackages
@@ -1410,7 +1403,6 @@ GtPharoCoderByScripterExamples >> classHierarchyInIndexUpdatesClassListOnClassCh
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> classHierarchyIndexSelectionDoesNotUpdateClassList [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter cls package packages |
 	scripter := self setupForPackageTests.
 	packages := environment dummyPackages
@@ -1851,7 +1843,6 @@ GtPharoCoderByScripterExamples >> confirmAndPreviewRefactoring: scripter [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> convertToSiblingInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| rootClass class scripter className |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	rootClass := environment anyDummyRootClass.
@@ -1983,7 +1974,6 @@ GtPharoCoderByScripterExamples >> convertToSiblingInIndex_preserveContextMenuEle
 	"See https://github.com/feenkcom/gtoolkit/issues/4689"
 
 	<gtExample>
-	<after: #cleanUp>
 	| scripter rootClass realClass className |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	rootClass := environment anyDummyRootClass.
@@ -2198,7 +2188,6 @@ GtPharoCoderByScripterExamples >> convertToSiblingInIndex_preserveContextMenuEle
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> createAccessorsForSlotInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self startWithMenuOnInstVar1Slot.
 	self
@@ -2631,7 +2620,6 @@ GtPharoCoderByScripterExamples >> doubleClickInClasses [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragClassInIndexToPackage [
 	<gtExample>
-	<after: #cleanUp>
 	| oneClass targetPackage |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 2;
@@ -2689,7 +2677,6 @@ GtPharoCoderByScripterExamples >> dragClassInIndexToPackageAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragClassesInIndexToPackage [
 	<gtExample>
-	<after: #cleanUp>
 	| classes targetPackage |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 2;
@@ -2709,7 +2696,6 @@ GtPharoCoderByScripterExamples >> dragClassesInIndexToPackage [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragClassesInIndexToPackageExtentionTag [
 	<gtExample>
-	<after: #cleanUp>
 	| classes targetPackageTag dummyPackage dummyPackageTag anotherDummyPackage extensionMethod |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 2;
@@ -2741,7 +2727,6 @@ GtPharoCoderByScripterExamples >> dragClassesInIndexToPackageExtentionTag [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragClassesInIndexToPackageTag [
 	<gtExample>
-	<after: #cleanUp>
 	| classes targetPackageTag dummyPackage dummyPackageTag |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -2815,7 +2800,6 @@ GtPharoCoderByScripterExamples >> dragClassesInIndexToPackageTagAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragClassesInIndexToPackageUncategorizedTag [
 	<gtExample>
-	<after: #cleanUp>
 	| classes targetPackageTag dummyPackage dummyPackageTag |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -3299,7 +3283,6 @@ GtPharoCoderByScripterExamples >> dragInIndexMethods: methods toProtocol: target
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragInstanceMethodInIndexToClass [
 	<gtExample>
-	<after: #cleanUp>
 	| method targetClass |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	method := environment anyDummyLeafClass anyDummyUnaryMethod realMethod.
@@ -3377,7 +3360,6 @@ GtPharoCoderByScripterExamples >> dragInstanceMethodInIndexToClass_clickOnTarget
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragInstanceMethodInIndexToProtocol [
 	<gtExample>
-	<after: #cleanUp>
 	| method protocol |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	method := environment anyDummyLeafClass anyDummyUnaryMethod realMethod.
@@ -3429,7 +3411,6 @@ GtPharoCoderByScripterExamples >> dragInstanceMethodInIndexToProtocolAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragInstanceMethodInIndexToProtocolWithClassSiblings [
 	<gtExample>
-	<after: #cleanUp>
 	| method protocol dummyClass rootClass scripter expectedClasses |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -3505,7 +3486,6 @@ GtPharoCoderByScripterExamples >> dragInstanceMethodInIndexToProtocolWithClassSi
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragInstanceMethodsInIndexToClass [
 	<gtExample>
-	<after: #cleanUp>
 	| methods targetClass |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -3552,7 +3532,6 @@ GtPharoCoderByScripterExamples >> dragInstanceMethodsInIndexToClass_clickOnTarge
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragInstanceMethodsInIndexToProtocol [
 	<gtExample>
-	<after: #cleanUp>
 	| methods protocol |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -3570,7 +3549,6 @@ GtPharoCoderByScripterExamples >> dragInstanceMethodsInIndexToProtocol [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> dragSiblingClassesInIndexToPackage [
 	<gtExample>
-	<after: #cleanUp>
 	| classes targetPackage |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 2;
@@ -3592,7 +3570,6 @@ GtPharoCoderByScripterExamples >> dragSiblingClassesInIndexToPackage [
 { #category : #'examples - coder' }
 GtPharoCoderByScripterExamples >> dummyClassWithMethod1Expanded [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyClass realClass >> #method1.
@@ -3773,7 +3750,6 @@ GtPharoCoderByScripterExamples >> extractSuperclassFrom: aClass [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> extractSuperclassInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| class scripter changes classChanges packageName |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	class := environment anyDummyLeafClass realClass.
@@ -3811,7 +3787,6 @@ GtPharoCoderByScripterExamples >> extractSuperclassInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> extractSuperclassWithSubclassesInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	^ self extractSuperclassFrom: environment anyDummyRootClass realClass
 ]
@@ -4050,7 +4025,6 @@ GtPharoCoderByScripterExamples >> openMethodMenuOn: selector in: scripter [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> protectForSlotInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter aClass |
 	scripter := self createAccessorsForSlotInIndex_apply.
 
@@ -4105,7 +4079,6 @@ GtPharoCoderByScripterExamples >> protectForSlotInIndex_apply [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushDownClassMethodInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	method := environment anyDummyRootClass anyDummyUnaryClassMethod realMethod.
@@ -4115,7 +4088,6 @@ GtPharoCoderByScripterExamples >> pushDownClassMethodInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushDownClassMethodsInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| rootClass selector1 selector2 methods scripter |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -4141,7 +4113,6 @@ GtPharoCoderByScripterExamples >> pushDownClassMethodsInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushDownClassMethodsInIndex_apply [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter methods rootClass leafClass |
 	scripter := self pushDownClassMethodsInIndex.
 	methods := scripter userData at: #methods.
@@ -4201,7 +4172,6 @@ GtPharoCoderByScripterExamples >> pushDownInIndexMethods: methods [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushDownInstanceMethodInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	method := environment anyDummyRootClass anyDummyUnaryMethod realMethod.
@@ -4211,7 +4181,6 @@ GtPharoCoderByScripterExamples >> pushDownInstanceMethodInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushDownInstanceMethodWithoutSubclassInIndexMenuItemDoesNotShow [
 	<gtExample>
-	<after: #cleanUp>
 	| method selector scripter |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyRootClass anyDummyUnaryMethod realMethod.
@@ -4235,7 +4204,6 @@ GtPharoCoderByScripterExamples >> pushDownInstanceMethodWithoutSubclassInIndexMe
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushDownInstanceMethodsInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| methods |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -4251,7 +4219,6 @@ GtPharoCoderByScripterExamples >> pushDownInstanceMethodsInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushDownSlotInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter aClass |
 	scripter := self startWithMenuOnInstVar1Slot.
 
@@ -4301,7 +4268,6 @@ GtPharoCoderByScripterExamples >> pushDownSlotInIndex_apply [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushUpClassMethodInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method rootClass |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	method := environment anyDummyLeafClass anyDummyUnaryClassMethod realMethod.
@@ -4345,7 +4311,6 @@ GtPharoCoderByScripterExamples >> pushUpClassMethodInIndex_apply [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushUpClassMethodsInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| methods rootClass |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -4432,7 +4397,6 @@ GtPharoCoderByScripterExamples >> pushUpInIndexMethods: methods [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushUpInstanceAndClassMethodsInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| instanceMethods classMethods rootClass |
 	environment := environment := GtPharoDummiesGenerator new
 				amountOfPackages: 1;
@@ -4458,7 +4422,6 @@ GtPharoCoderByScripterExamples >> pushUpInstanceAndClassMethodsInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushUpInstanceMethodInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method rootClass |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	method := environment anyDummyLeafClass anyDummyUnaryMethod realMethod.
@@ -4506,7 +4469,6 @@ GtPharoCoderByScripterExamples >> pushUpInstanceMethodInIndex_apply [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushUpInstanceMethodWithVariableReferenceInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method class selector scripter |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	class := environment anyDummyLeafClass realClass.
@@ -4539,7 +4501,6 @@ GtPharoCoderByScripterExamples >> pushUpInstanceMethodWithVariableReferenceInInd
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushUpInstanceMethodsInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| methods rootClass |
 	environment := GtPharoDummiesGenerator new
 			amountOfPackages: 1;
@@ -4593,7 +4554,6 @@ GtPharoCoderByScripterExamples >> pushUpInstanceMethodsInIndex_apply [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> pushUpSlotInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter class |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 2.
 	class := environment anyDummyLeafClass realClass.
@@ -4723,7 +4683,6 @@ GtPharoCoderByScripterExamples >> removeClassInIndexAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> removeClassSelectorInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyUnaryClassMethod realMethod.
@@ -4876,7 +4835,6 @@ GtPharoCoderByScripterExamples >> removeClassesWithSubclassesInIndexAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> removeForSlotInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self startWithMenuOnInstVar1Slot.
 	self
@@ -4977,7 +4935,6 @@ GtPharoCoderByScripterExamples >> removeFromIndexMethod: method [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> removeInstanceSelectorInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyUnaryMethod realMethod.
@@ -5105,7 +5062,6 @@ GtPharoCoderByScripterExamples >> removeMethodsInIndexAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> removePackageInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter package packageName step |
 	scripter := self setupForPackageTests.
 	package := environment anyDummyPackage realPackage.
@@ -5206,7 +5162,6 @@ GtPharoCoderByScripterExamples >> removeProtocolInIndexAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> removeProtocolsInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter method selector |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyUnaryMethod realMethod.
@@ -5309,7 +5264,6 @@ GtPharoCoderByScripterExamples >> removeSlotInIndexAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameClassInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self startRenamingClassInIndex.
 
@@ -5338,7 +5292,6 @@ GtPharoCoderByScripterExamples >> renameClassInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameClassMethodInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyUnaryClassMethod realMethod.
@@ -5422,7 +5375,6 @@ GtPharoCoderByScripterExamples >> renameInIndexMethod: method [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameInstanceMethodInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| method |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyUnaryMethod realMethod.
@@ -5432,7 +5384,6 @@ GtPharoCoderByScripterExamples >> renameInstanceMethodInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renamePackageInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter package packageName |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	package := environment anyDummyPackage realPackage.
@@ -5582,7 +5533,6 @@ GtPharoCoderByScripterExamples >> renameProtocolInIndexAndUndo [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameProtocolsInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter method selector |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	method := environment anyDummyUnaryMethod realMethod.
@@ -5666,7 +5616,6 @@ GtPharoCoderByScripterExamples >> renameProtocolsInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameSlotInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self startWithMenuOnInstVar1Slot.
 
@@ -5705,7 +5654,6 @@ GtPharoCoderByScripterExamples >> renameSlotInIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameSlotInIndex_apply [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter aClass |
 	scripter := self renameSlotInIndex.
 
@@ -5733,7 +5681,6 @@ GtPharoCoderByScripterExamples >> renameSlotInIndex_apply [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameSlotInIndex_wrongInput [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self startWithMenuOnInstVar1Slot.
 
@@ -5771,7 +5718,6 @@ GtPharoCoderByScripterExamples >> renameSlotInIndex_wrongInput [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameSlotInIndex_wrongInput_fixInput [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self renameSlotInIndex_wrongInput.
 
@@ -5804,7 +5750,6 @@ GtPharoCoderByScripterExamples >> renameSlotInIndex_wrongInput_fixInput [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> renameSlotInIndex_wrongInput_fixInput_apply [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter aClass |
 	scripter := self renameSlotInIndex_wrongInput_fixInput.
 
@@ -5832,7 +5777,6 @@ GtPharoCoderByScripterExamples >> renameSlotInIndex_wrongInput_fixInput_apply [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> repackageClassUpdatesIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter cls package newPackage packages |
 	scripter := self setupForPackageTests.
 	packages := environment dummyPackages
@@ -5874,7 +5818,6 @@ GtPharoCoderByScripterExamples >> repackageClassUpdatesIndex [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> repackageNonSelectedClassInPackageUpdatesIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter cls package newPackage packages |
 	scripter := self setupForPackageTests.
 	packages := environment dummyPackages
@@ -6416,7 +6359,6 @@ GtPharoCoderByScripterExamples >> setupForPackageTests [
 { #category : #'examples - index' }
 GtPharoCoderByScripterExamples >> startRenamingClassInIndex [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter class rootClass |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	rootClass := environment anyDummyLeafClass.
@@ -6500,7 +6442,6 @@ GtPharoCoderByScripterExamples >> switchToClassHierarchy: scripter [
 { #category : #accessing }
 GtPharoCoderByScripterExamples >> undoRedoRemoveClass [
 	<gtExample>
-	<after: #cleanUp>
 	| rootClass coder class className selectors classSelectors |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	rootClass := environment anyDummyLeafClass.
@@ -6533,7 +6474,6 @@ GtPharoCoderByScripterExamples >> undoRedoRemoveClassInIndex [
 	we will need to implement a smart action bar that collapses buttons under a hamburger menu when there is no enough space"
 	<gtExample>
 	<noTest>
-	<after: #cleanUp>
 	| scripter rootClass class className selectors classSelectors |
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
 	rootClass := environment anyDummyLeafClass.

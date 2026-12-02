@@ -52,7 +52,7 @@ GtCoderNavigationPackagesTagsClassesElementExamples >> elementWithExtensionPacka
 		play.
 	aScripter checks
 		label: 'Check protocol name is correct';
-		satisfies: [ :anElement | anElement selectedProtocol name = ('*' , self packageWithTagsAndExtensions name) ].
+		satisfies: [ :anElement | anElement selectedProtocol name sameContentAs: ('*' , self packageWithTagsAndExtensions name) ].
 
 	^ aScripter
 ]

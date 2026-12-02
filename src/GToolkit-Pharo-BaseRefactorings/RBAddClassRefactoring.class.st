@@ -14,7 +14,9 @@ Class {
 	#instVars : [
 		'category',
 		'superclass',
-		'subclasses'
+		'subclasses',
+		'packageName',
+		'tagName'
 	],
 	#category : #'GToolkit-Pharo-BaseRefactorings-Refactorings'
 }
@@ -29,6 +31,17 @@ RBAddClassRefactoring class >> addClass: aName superclass: aClass subclasses: aC
 ]
 
 { #category : #'instance creation' }
+RBAddClassRefactoring class >> addClass: aName superclass: aClass subclasses: aCollection package: aPackageName tag: aTagName [
+	^ (self
+		addClass: aName
+		superclass: aClass
+		subclasses: aCollection
+		category: nil)
+		package: aPackageName tag: aTagName;
+		yourself
+]
+
+{ #category : #'instance creation' }
 RBAddClassRefactoring class >> model: aRBSmalltalk addClass: aName superclass: aClass subclasses: aCollection category: aSymbol [ 
 	^ self new
 		model: aRBSmalltalk;
@@ -39,12 +52,26 @@ RBAddClassRefactoring class >> model: aRBSmalltalk addClass: aName superclass: a
 		yourself
 ]
 
+{ #category : #'instance creation' }
+RBAddClassRefactoring class >> model: aRBNamespace addClass: aName superclass: aClass subclasses: aCollection package: aPackageName tag: aTagName [
+	^ (self
+		model: aRBNamespace
+		addClass: aName
+		superclass: aClass
+		subclasses: aCollection
+		category: nil)
+		package: aPackageName tag: aTagName;
+		yourself
+]
+
 { #category : #initialization }
-RBAddClassRefactoring >> addClass: aName superclass: aClass subclasses: aCollection category: aSymbol [ 
+RBAddClassRefactoring >> addClass: aName superclass: aClass subclasses: aCollection category: aSymbol [
 	self className: aName.
 	superclass := self classObjectFor: aClass.
-	subclasses := aCollection collect: [:each | self classObjectFor: each].
-	category := aSymbol
+	subclasses := aCollection collect: [ :each | self classObjectFor: each ].
+	category := aSymbol.
+	packageName := nil.
+	tagName := nil
 ]
 
 { #category : #preconditions }
@@ -62,29 +89,46 @@ RBAddClassRefactoring >> applicabilityPreconditions [
 			conds add: (RBCondition isImmediateSubclass: each of: superclass) ].
 	conds add: (RBCondition isValidClassName: className).
 	conds add: (RBCondition isGlobal: className in: self model) not.
-	conds add: (RBCondition isSymbol: category).
-	conds
-		add: ((RBCondition withBlock: [ category isNotEmpty ])
-				errorMacro: 'Invalid category name').
+	packageName
+		ifNil: [ conds add: (RBCondition isSymbol: category).
+			conds
+				add: ((RBCondition withBlock: [ category isNotEmpty ])
+						errorMacro: 'Invalid category name') ]
+		ifNotNil: [ conds
+				add: ((RBCondition withBlock: [ packageName isNotEmpty ])
+						errorMacro: 'Invalid package name') ].
 	^ self applicabilityPreconditionsFor: conds
 ]
 
 { #category : #transforming }
 RBAddClassRefactoring >> basicTransform [
 	<gtPharoPatch: #Pharo>
-	
 	self model
-			defineClass: [ :aBuilder |
-				aBuilder
-					superclassName: superclass name;
-					name: className;
-					category: category asString ];
-				reparentClasses: subclasses to: (self model classNamed: className asSymbol) 
+		defineClass: [ :aBuilder | self configureClassBuilder: aBuilder ];
+		reparentClasses: subclasses to: (self model classNamed: className asSymbol)
+]
+
+{ #category : #transforming }
+RBAddClassRefactoring >> configureClassBuilder: aBuilder [
+	aBuilder
+		superclassName: superclass name;
+		name: className.
+	packageName
+		ifNil: [ aBuilder category: category asString ]
+		ifNotNil: [ aBuilder
+				package: packageName;
+				tag: tagName ]
 ]
 
 { #category : #accessing }
 RBAddClassRefactoring >> gtDescription [
 	^ 'Add class ' , className
+]
+
+{ #category : #accessing }
+RBAddClassRefactoring >> package: aPackageName tag: aTagName [
+	packageName := aPackageName.
+	tagName := aTagName isEmptyOrNil ifFalse: [ aTagName ]
 ]
 
 { #category : #transforming }
@@ -93,7 +137,7 @@ RBAddClassRefactoring >> privateTransform [
 ]
 
 { #category : #printing }
-RBAddClassRefactoring >> storeOn: aStream [ 
+RBAddClassRefactoring >> storeOn: aStream [
 	aStream nextPut: $(.
 	self class storeOn: aStream.
 	aStream
@@ -103,8 +147,13 @@ RBAddClassRefactoring >> storeOn: aStream [
 	superclass storeOn: aStream.
 	aStream nextPutAll: ' subclasses: '.
 	subclasses asArray storeOn: aStream.
-	aStream nextPutAll: ' category: '.
-	category storeOn: aStream.
+	packageName
+		ifNil: [ aStream nextPutAll: ' category: '.
+			category storeOn: aStream ]
+		ifNotNil: [ aStream nextPutAll: ' package: '.
+			packageName storeOn: aStream.
+			aStream nextPutAll: ' tag: '.
+			tagName storeOn: aStream ].
 	aStream nextPut: $)
 ]
 

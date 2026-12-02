@@ -57,6 +57,44 @@ GtRBAddClassWithVarsRefactoringExamples >> createClassWithInstanceSlots [
 ]
 
 { #category : #examples }
+GtRBAddClassWithVarsRefactoringExamples >> createTaggedClassWithVariablesAndSubclass [
+	<gtExample>
+	| model refactoring packageName addedClass child |
+	model := GtRBNamespace new.
+	packageName := self class package name , '-PlacementPreview-'
+			, UUID new asString.
+	model defineClass: 'Object << #GtPlacementPreviewChild; package: #Unclassified'.
+	refactoring := GtRBAddClassWithVarsRefactoring
+			model: model
+			addClass: #GtPlacementPreviewParent
+			superclass: #Object
+			subclasses: #(GtPlacementPreviewChild)
+			package: packageName
+			tag: 'Placement-Tag'.
+	refactoring
+		instanceVariableNames: #('placementValue');
+		classVariableNames: #('GtPlacementPreviewSharedValue');
+		primitiveExecute.
+	addedClass := model classNamed: #GtPlacementPreviewParent.
+	child := model classNamed: #GtPlacementPreviewChild.
+	self assert: addedClass packageName equals: packageName.
+	self assert: addedClass tagName equals: 'Placement-Tag'.
+	self
+		assert: addedClass instanceVariableNames asArray
+		equals: #('placementValue').
+	self
+		assert: addedClass classVariableNames asArray
+		equals: #(#GtPlacementPreviewSharedValue).
+	self assert: child superclass equals: addedClass.
+	self
+		assert: (model changes changes
+				anySatisfy: [ :change | 
+					(change isKindOf: GtRBAddClassChange)
+						and: [ change changeClassName = addedClass name ] ]).
+	^ addedClass
+]
+
+{ #category : #examples }
 GtRBAddClassWithVarsRefactoringExamples >> invalidInstanceVariableName [
 	<gtExample>
 	| ns r |

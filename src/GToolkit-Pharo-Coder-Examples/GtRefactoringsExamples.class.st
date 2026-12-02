@@ -195,6 +195,51 @@ GtRefactoringsExamples >> confirmationViewModel [
 	^ aViewModel
 ]
 
+{ #category : #examples }
+GtRefactoringsExamples >> createSnippetExampleClassFromLegacyCategory [
+	<gtExample>
+	| model refactoring packageName category exampleClass |
+	model := GtRBNamespace new.
+	packageName := (self class package name , '-PlacementPreview-'
+			, UUID new asString) asSymbol.
+	category := (packageName , '-Placement-Tag') asSymbol.
+	refactoring := GtExtractExampleFromSnippetToClassRefactoring
+			extract: (1 to: 10)
+			from: 'Object new'
+			into: #GtPlacementPreviewExample
+			category: category
+			package: packageName.
+	refactoring
+		model: model;
+		createNewClassIfNecessary.
+	exampleClass := model classNamed: #GtPlacementPreviewExample.
+	self assert: exampleClass packageName equals: packageName.
+	self assert: exampleClass tagName equals: 'Placement-Tag'.
+	^ exampleClass
+]
+
+{ #category : #examples }
+GtRefactoringsExamples >> createSnippetExampleClassInExplicitPackage [
+	<gtExample>
+	| model refactoring packageName exampleClass |
+	model := GtRBNamespace new.
+	packageName := (self class package name , '-PlacementPreview-'
+			, UUID new asString) asSymbol.
+	refactoring := GtExtractExampleFromSnippetToClassRefactoring
+			extract: (1 to: 10)
+			from: 'Object new'
+			into: #GtPlacementPreviewExample
+			package: packageName
+			tag: 'Placement-Tag'.
+	refactoring
+		model: model;
+		createNewClassIfNecessary.
+	exampleClass := model classNamed: #GtPlacementPreviewExample.
+	self assert: exampleClass packageName asSymbol equals: packageName.
+	self assert: exampleClass tagName equals: 'Placement-Tag'.
+	^ exampleClass
+]
+
 { #category : #'examples - environment' }
 GtRefactoringsExamples >> environment [
 	<gtExample>

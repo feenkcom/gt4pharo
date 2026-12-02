@@ -9,7 +9,9 @@ Class {
 		'category',
 		'className',
 		'variablesToMove',
-		'ivarsToMove'
+		'ivarsToMove',
+		'packageName',
+		'tagName'
 	],
 	#category : #'GToolkit-Pharo-Coder-AddOns-Refactoring'
 }
@@ -40,12 +42,14 @@ GtExtractMethodObjectRefactoring >> abstractVariablesInExtractedMethod [
 { #category : #transforming }
 GtExtractMethodObjectRefactoring >> addClass [
 	self
-		performCompositeRefactoring: (GtRBAddClassWithVarsRefactoring
+		performCompositeRefactoring: ((GtRBAddClassWithVarsRefactoring
 				model: self model
 				addClass: className
 				superclass: superclass
 				subclasses: #()
 				category: category)
+				package: packageName tag: tagName;
+				yourself)
 ]
 
 { #category : #transforming }
@@ -300,6 +304,12 @@ GtExtractMethodObjectRefactoring >> moveVariableToClass: oldName [
 { #category : #transforming }
 GtExtractMethodObjectRefactoring >> newClassInstanceTemp [
 	^ '_' , className
+]
+
+{ #category : #accessing }
+GtExtractMethodObjectRefactoring >> package: aPackageName tag: aTagName [
+	packageName := aPackageName.
+	tagName := aTagName
 ]
 
 { #category : #preconditions }

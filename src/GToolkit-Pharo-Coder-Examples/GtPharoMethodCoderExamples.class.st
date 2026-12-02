@@ -48,7 +48,6 @@ GtPharoMethodCoderExamples >> classVariableReferencesMenuActionsFor: aCoder curs
 { #category : #'examples - references menu' }
 GtPharoMethodCoderExamples >> classVariableReferencesMenuItem [
 	<gtExample>
-	<after: #cleanUp>
 	| aCoder aViewModel aPosition someActions anAction aSpawnedFilter |
 	aCoder := self forUnaryInstanceMethodWithClassVariableReference.
 	aViewModel := aCoder asCoderViewModel.
@@ -88,7 +87,6 @@ GtPharoMethodCoderExamples >> classVariableReferencesMenuItem [
 { #category : #'examples - references menu' }
 GtPharoMethodCoderExamples >> classVariableReferencesMenuItemIsNotAddedForMessage [
 	<gtExample>
-	<after: #cleanUp>
 	| aCoder aViewModel aPosition |
 	aCoder := self forUnaryInstanceMethodWithClassVariableReference.
 	aViewModel := aCoder asCoderViewModel.
@@ -101,11 +99,6 @@ GtPharoMethodCoderExamples >> classVariableReferencesMenuItemIsNotAddedForMessag
 				in: aViewModel) isEmpty.
 
 	^ aCoder
-]
-
-{ #category : #'private - set up' }
-GtPharoMethodCoderExamples >> cleanUp [
-	environment ifNotNil: [ :anEnvironment | anEnvironment removeFromSystem ]
 ]
 
 { #category : #'examples - instance creation' }
@@ -912,7 +905,6 @@ GtPharoMethodCoderExamples >> forInstrumentedMethodCoderWithHighlighting [
 { #category : #'examples - instance creation' }
 GtPharoMethodCoderExamples >> forKeywordMethodInPackagedClass [
 	<gtExample>
-	<after: #cleanUp>
 	| aDummyMethod aMethod aClass aMethodCoder |
 
 	environment := GtPharoDummyEnvironment withPackages: 2 classes: 2.
@@ -954,7 +946,6 @@ GtPharoMethodCoderExamples >> forKeywordSelectorMethodCoder [
 { #category : #'examples - instance creation' }
 GtPharoMethodCoderExamples >> forNewMethod [
 	<gtExample>
-	<after: #cleanUp>
 	| aDummyMethod aMethodCoder aClass |
 	
 	environment := GtPharoDummyEnvironment withPackages: 2 classes: 2.
@@ -1083,7 +1074,6 @@ GtPharoMethodCoderExamples >> forThisObjectMethodCoder [
 { #category : #'examples - instance creation' }
 GtPharoMethodCoderExamples >> forUnaryClassMethod [
 	<gtExample>
-	<after: #cleanUp>
 	| aDummyMethod aMethodCoder |
 
 	environment := GtPharoDummyEnvironment withPackages: 2 classes: 2.
@@ -1107,7 +1097,6 @@ GtPharoMethodCoderExamples >> forUnaryClassMethod [
 { #category : #'examples - instance creation' }
 GtPharoMethodCoderExamples >> forUnaryInstanceMethod [
 	<gtExample>
-	<after: #cleanUp>
 	| aDummyMethod aMethod aClass aMethodCoder |
 
 	environment := GtPharoDummyEnvironment withPackages: 2 classes: 2.
@@ -1134,7 +1123,6 @@ GtPharoMethodCoderExamples >> forUnaryInstanceMethod [
 { #category : #'examples - references menu' }
 GtPharoMethodCoderExamples >> forUnaryInstanceMethodWithClassVariableReference [
 	<gtExample>
-	<after: #cleanUp>
 	| aCoder |
 	aCoder := self forUnaryInstanceMethod.
 	aCoder behavior addClassVarNamed: 'ClassVar'.

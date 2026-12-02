@@ -2,7 +2,9 @@ Class {
 	#name : #GtRBMoveClassToPackageRefactoring,
 	#superclass : #RBClassTransformation,
 	#instVars : [
-		'packageName'
+		'packageName',
+		'tagName',
+		'explicitPlacement'
 	],
 	#category : #'GToolkit-Pharo-GtRefactorings-Refactorings'
 }
@@ -16,9 +18,28 @@ GtRBMoveClassToPackageRefactoring class >> model: aRBModel move: aClassName to: 
 ]
 
 { #category : #'instance creation' }
+GtRBMoveClassToPackageRefactoring class >> model: aRBModel move: aClassName toPackage: aPackageName tag: aTagName [
+	^ self new
+		model: aRBModel;
+		move: aClassName
+			toPackage: aPackageName
+			tag: aTagName;
+		yourself
+]
+
+{ #category : #'instance creation' }
 GtRBMoveClassToPackageRefactoring class >> move: aClassName to: aPackageName [
 	^ self new
 		move: aClassName to: aPackageName;
+		yourself
+]
+
+{ #category : #'instance creation' }
+GtRBMoveClassToPackageRefactoring class >> move: aClassName toPackage: aPackageName tag: aTagName [
+	^ self new
+		move: aClassName
+			toPackage: aPackageName
+			tag: aTagName;
 		yourself
 ]
 
@@ -41,33 +62,41 @@ GtRBMoveClassToPackageRefactoring >> applicabilityPreconditions [
 
 { #category : #executing }
 GtRBMoveClassToPackageRefactoring >> ensurePackageCreated [
-	(self isPackage: packageName)
-		ifTrue: [ ^ self ].
-	model changes addChange: (GtRBAddPackageChange packageName: packageName)
-]
-
-{ #category : #testing }
-GtRBMoveClassToPackageRefactoring >> isPackage: aSymbol [
-	self packageOrganizer
-		packageNamed: aSymbol
-		ifAbsent: [ | index |
-			index := aSymbol lastIndexOf: $-.
-			index < 1
-				ifTrue: [ ^ false ].
-			^ self isPackage: (aSymbol first: index - 1) asSymbol ].
-	^ true
+	| destinationPackage |
+	destinationPackage := self definingClass packageName asSymbol.
+	(model includesPackageNamed: destinationPackage)
+		ifFalse: [ model addPackageNamed: destinationPackage ]
 ]
 
 { #category : #'initialize-release' }
 GtRBMoveClassToPackageRefactoring >> move: aClassName to: aPackageName [
 	self className: aClassName.
-	packageName := aPackageName
+	packageName := aPackageName.
+	explicitPlacement := false.
+	tagName := nil
+]
+
+{ #category : #initialization }
+GtRBMoveClassToPackageRefactoring >> move: aClassName toPackage: aPackageName tag: aTagName [
+	self move: aClassName to: aPackageName.
+	explicitPlacement := true.
+	tagName := aTagName isEmptyOrNil ifFalse: [ aTagName ]
 ]
 
 { #category : #executing }
 GtRBMoveClassToPackageRefactoring >> privateTransform [
+	| targetClass change |
+	targetClass := self definingClass.
+	explicitPlacement == true
+		ifTrue: [ targetClass
+				packageName: packageName asSymbol;
+				tagName: tagName.
+			change := RBClassRepackagingChange
+					repackage: targetClass
+					in: targetClass packageName
+					tag: tagName ]
+		ifFalse: [ targetClass category: packageName.
+			change := GtRBClassPackageChange category: packageName for: targetClass ].
 	self ensurePackageCreated.
-	self definingClass category: packageName.
-	self model changes
-		addChange: (GtRBClassPackageChange category: packageName for: self definingClass)
+	self model changes addChange: change
 ]

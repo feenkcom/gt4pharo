@@ -27,7 +27,6 @@ GtPharoMethodCoderByScripterExamples class >> writeOn: aStream with: anObject [
 { #category : #'examples - abstract var' }
 GtPharoMethodCoderByScripterExamples >> abstractClassVariableExecute [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter class |
 	scripter := self abstractClassVariableStartRefactoring.
 	class := scripter model behavior.
@@ -63,7 +62,6 @@ GtPharoMethodCoderByScripterExamples >> abstractClassVariableExecute [
 { #category : #'examples - abstract var' }
 GtPharoMethodCoderByScripterExamples >> abstractClassVariableOpenMenu [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self createAccessorsForClassVariableSetup.
 	scripter
@@ -90,7 +88,6 @@ GtPharoMethodCoderByScripterExamples >> abstractClassVariableOpenMenu [
 { #category : #'examples - abstract var' }
 GtPharoMethodCoderByScripterExamples >> abstractClassVariableStartRefactoring [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self abstractClassVariableOpenMenu.
 
@@ -138,7 +135,6 @@ GtPharoMethodCoderByScripterExamples >> abstractClassVariableStartRefactoring [
 { #category : #'examples - add parameter' }
 GtPharoMethodCoderByScripterExamples >> add16thParameterError [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -1327,7 +1323,6 @@ GtPharoMethodCoderByScripterExamples >> checkRefactoringAttributesForRenamingIns
 { #category : #'examples - remove parameter' }
 GtPharoMethodCoderByScripterExamples >> checkRemoveParameterDisabled [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -1490,7 +1485,6 @@ GtPharoMethodCoderByScripterExamples >> classSideExtractToComponent [
 { #category : #'examples - browse references' }
 GtPharoMethodCoderByScripterExamples >> classVariableBrowseReferencesClickMenu [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter aCoder aPosition anExpectedFilter |
 	scripter := self classVariableBrowseReferencesOpenMenu.	"the menu item must spawn the same filter as the browse references shortcut"
 	aCoder := scripter model.
@@ -1548,7 +1542,6 @@ GtPharoMethodCoderByScripterExamples >> classVariableBrowseReferencesClickMenu [
 { #category : #'examples - browse references' }
 GtPharoMethodCoderByScripterExamples >> classVariableBrowseReferencesOpenMenu [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self classVariableBrowseReferencesSetup.
 	scripter
@@ -1580,7 +1573,6 @@ GtPharoMethodCoderByScripterExamples >> classVariableBrowseReferencesSetup [
 	so that browsing references can spawn a new pane"
 
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterInPagerForBlock: [ | aCoder |
@@ -2095,7 +2087,6 @@ GtPharoMethodCoderByScripterExamples >> compileUndeclaredLocalError [
 { #category : #'examples - fixit class' }
 GtPharoMethodCoderByScripterExamples >> compilerErrorFixItContinuesSave [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | coder |
@@ -2166,7 +2157,6 @@ GtPharoMethodCoderByScripterExamples >> compilerErrorFixItContinuesSave [
 { #category : #'examples - context menu' }
 GtPharoMethodCoderByScripterExamples >> contextMenuCopy [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter expectedCopiedString |
 
 	aScripter := self scripterForBlock: [
@@ -2192,7 +2182,6 @@ GtPharoMethodCoderByScripterExamples >> contextMenuCopy [
 { #category : #'examples - context menu' }
 GtPharoMethodCoderByScripterExamples >> contextMenuCut [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -2224,7 +2213,6 @@ GtPharoMethodCoderByScripterExamples >> contextMenuCut [
 { #category : #'examples - context menu' }
 GtPharoMethodCoderByScripterExamples >> contextMenuPaste [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -2307,7 +2295,6 @@ GtPharoMethodCoderByScripterExamples >> convertCascadeToStatements [
 { #category : #'examples - cascades' }
 GtPharoMethodCoderByScripterExamples >> convertToCascadeStatement [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -2369,7 +2356,6 @@ GtPharoMethodCoderByScripterExamples >> convertToCascadeStatement [
 { #category : #'examples - create accessors' }
 GtPharoMethodCoderByScripterExamples >> createAccessorsForClassVariableExecute [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter class |
 	scripter := self createAccessorsForClassVariableStartRefactoring.
 	class := scripter model behavior.
@@ -2405,7 +2391,6 @@ GtPharoMethodCoderByScripterExamples >> createAccessorsForClassVariableExecute [
 { #category : #'examples - create accessors' }
 GtPharoMethodCoderByScripterExamples >> createAccessorsForClassVariableOpenMenu [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self createAccessorsForClassVariableSetup.
 	scripter
@@ -2432,7 +2417,6 @@ GtPharoMethodCoderByScripterExamples >> createAccessorsForClassVariableOpenMenu 
 { #category : #'examples - create accessors' }
 GtPharoMethodCoderByScripterExamples >> createAccessorsForClassVariableSetup [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -2464,7 +2448,6 @@ GtPharoMethodCoderByScripterExamples >> createAccessorsForClassVariableSetup [
 { #category : #'examples - create accessors' }
 GtPharoMethodCoderByScripterExamples >> createAccessorsForClassVariableStartRefactoring [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self createAccessorsForClassVariableOpenMenu.
 
@@ -2967,7 +2950,6 @@ GtPharoMethodCoderByScripterExamples >> expandFromUI: aScripter method: aMethod 
 { #category : #'examples - extract literal' }
 GtPharoMethodCoderByScripterExamples >> extractLiteralToClassVariable [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter coder |
 	scripter := self
 			scripterForBlock: [ coder := GtPharoMethodCoderExamples new forUnaryInstanceMethod.
@@ -3081,7 +3063,6 @@ GtPharoMethodCoderByScripterExamples >> extractLiteralToClassVariable [
 { #category : #'examples - extract literal' }
 GtPharoMethodCoderByScripterExamples >> extractLiteralToClassVariableInAnotherClass [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter coder extractToClass |
 	scripter := self
 			scripterForBlock: [ coder := GtPharoMethodCoderExamples new forUnaryInstanceMethod.
@@ -3198,7 +3179,6 @@ GtPharoMethodCoderByScripterExamples >> extractLiteralToClassVariableInAnotherCl
 { #category : #'examples - extract literal' }
 GtPharoMethodCoderByScripterExamples >> extractLiteralToClassVariableOnClassSide [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter coder |
 	scripter := self
 			scripterForBlock: [ coder := GtPharoMethodCoderExamples new forUnaryClassMethod.
@@ -3313,7 +3293,6 @@ GtPharoMethodCoderByScripterExamples >> extractLiteralToClassVariableOnClassSide
 { #category : #'examples - extract method object' }
 GtPharoMethodCoderByScripterExamples >> extractMethodObjectUpdatesSource [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter newName changes change |
 	newName := #MethodObjectUpdatesSource.
 	self assert: (Smalltalk globals includesKey: newName) not.
@@ -4382,7 +4361,6 @@ GtPharoMethodCoderByScripterExamples >> fixitCreateInstVarAndUndo [
 { #category : #'examples - fixit class' }
 GtPharoMethodCoderByScripterExamples >> fixitCreateInstVar_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -4539,7 +4517,6 @@ GtPharoMethodCoderByScripterExamples >> fixitCreateMethodInPlayground_02_click_f
 { #category : #'examples - fixit class' }
 GtPharoMethodCoderByScripterExamples >> fixitCreateTempVarDoesNotReformat [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -4581,7 +4558,6 @@ GtPharoMethodCoderByScripterExamples >> fixitCreateTempVarDoesNotReformat [
 { #category : #'examples - fixit class' }
 GtPharoMethodCoderByScripterExamples >> fixitCreateTempVarDoesNotReformatWithExistingTemps [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -4623,7 +4599,6 @@ GtPharoMethodCoderByScripterExamples >> fixitCreateTempVarDoesNotReformatWithExi
 { #category : #'examples - fixit class' }
 GtPharoMethodCoderByScripterExamples >> fixitCreateTempVar_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -4808,7 +4783,6 @@ GtPharoMethodCoderByScripterExamples >> fixitRemoveUnusedMethodAndUndo [
 { #category : #'examples - abstract var' }
 GtPharoMethodCoderByScripterExamples >> forAbstactInstVar_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -4950,7 +4924,6 @@ GtPharoMethodCoderByScripterExamples >> forAbstractInstVar_05_execute_abstract_v
 { #category : #'examples - add parameter' }
 GtPharoMethodCoderByScripterExamples >> forAddAnotherParameterFromLiteral [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -5021,7 +4994,6 @@ GtPharoMethodCoderByScripterExamples >> forAddAnotherParameterFromLiteral [
 { #category : #'examples - add parameter' }
 GtPharoMethodCoderByScripterExamples >> forAddParameterFromLiteralAlsoInByteArray [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -5092,7 +5064,6 @@ GtPharoMethodCoderByScripterExamples >> forAddParameterFromLiteralAlsoInByteArra
 { #category : #'examples - add parameter' }
 GtPharoMethodCoderByScripterExamples >> forAddParameterFromValue_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -5339,7 +5310,6 @@ GtPharoMethodCoderByScripterExamples >> forAddParameterFromValue_06_enter_method
 { #category : #'examples - add parameter' }
 GtPharoMethodCoderByScripterExamples >> forAddParameter_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -5588,7 +5558,6 @@ GtPharoMethodCoderByScripterExamples >> forAddParameter_06_execute [
 { #category : #'examples - convert temporary to instance variable' }
 GtPharoMethodCoderByScripterExamples >> forConvertTempToInst_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -5791,7 +5760,6 @@ GtPharoMethodCoderByScripterExamples >> forCreateAccessors_04_click_create_acces
 { #category : #'examples - extract temp' }
 GtPharoMethodCoderByScripterExamples >> forExtractTemp_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -6048,7 +6016,6 @@ GtPharoMethodCoderByScripterExamples >> forExtraction_02_method_parameter_cannot
 { #category : #'examples - inline all self sends' }
 GtPharoMethodCoderByScripterExamples >> forInlineAllSelfSendsWithReturnsThatCannotBeInlined [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | coder |
@@ -6128,7 +6095,6 @@ GtPharoMethodCoderByScripterExamples >> forInlineAllSelfSendsWithReturnsThatCann
 { #category : #'examples - inline all self sends' }
 GtPharoMethodCoderByScripterExamples >> forInlineAllSelfSends_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | coder |
@@ -6257,7 +6223,6 @@ GtPharoMethodCoderByScripterExamples >> forInlineAllSelfSends_05_execute_inline_
 { #category : #'examples - inline message send' }
 GtPharoMethodCoderByScripterExamples >> forInlineMessageSend_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -6355,7 +6320,6 @@ GtPharoMethodCoderByScripterExamples >> forInlineMessageSend_04_click_inline_mes
 { #category : #'examples - inline parameter' }
 GtPharoMethodCoderByScripterExamples >> forInlineParameter_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -6491,7 +6455,6 @@ GtPharoMethodCoderByScripterExamples >> forInlineParameter_05_execute_inline_par
 { #category : #'examples - inline temp' }
 GtPharoMethodCoderByScripterExamples >> forInlineTemp_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -6618,7 +6581,6 @@ GtPharoMethodCoderByScripterExamples >> forInlineTemp_04_click_inline_temp [
 { #category : #'examples - extract method' }
 GtPharoMethodCoderByScripterExamples >> forKeywordExtraction_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -6795,7 +6757,6 @@ GtPharoMethodCoderByScripterExamples >> forKeywordExtraction_06_reorder_paramete
 { #category : #'examples - move method' }
 GtPharoMethodCoderByScripterExamples >> forKeywordMoveMethod_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -7051,7 +7012,6 @@ GtPharoMethodCoderByScripterExamples >> forKeywordRenameWithReorderArgs [
 { #category : #'examples - rename method' }
 GtPharoMethodCoderByScripterExamples >> forKeywordRename_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -7322,7 +7282,6 @@ GtPharoMethodCoderByScripterExamples >> forKeywordRename_06_click_cancel [
 { #category : #'examples - move variable scope' }
 GtPharoMethodCoderByScripterExamples >> forMoveVariableScope_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -7427,7 +7386,6 @@ GtPharoMethodCoderByScripterExamples >> forMoveVariableScope_04_click_move_varia
 { #category : #'examples - move variable scope' }
 GtPharoMethodCoderByScripterExamples >> forMoveVariableToOuterScope_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -7532,7 +7490,6 @@ GtPharoMethodCoderByScripterExamples >> forMoveVariableToOuterScope_04_click_mov
 { #category : #'examples - protect inst var' }
 GtPharoMethodCoderByScripterExamples >> forProtectInstVar_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -7669,7 +7626,6 @@ GtPharoMethodCoderByScripterExamples >> forProtectInstVar_05_execute_Protect_var
 { #category : #'examples - pull down variable' }
 GtPharoMethodCoderByScripterExamples >> forPullDownVariable_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter rootClass |
 	aScripter := self
 			scripterForBlock: [ | method coder |
@@ -7864,7 +7820,6 @@ GtPharoMethodCoderByScripterExamples >> forPullDownVariable_05_execute_pull_down
 { #category : #'examples - push down method' }
 GtPharoMethodCoderByScripterExamples >> forPushDownMethod_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | rootClass method coder |
@@ -8035,7 +7990,6 @@ GtPharoMethodCoderByScripterExamples >> forPushUpMethodReferencesInstVars [
 { #category : #'examples - push up method' }
 GtPharoMethodCoderByScripterExamples >> forPushUpMethod_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | coder dummyMethod method |
@@ -8171,7 +8125,6 @@ GtPharoMethodCoderByScripterExamples >> forPushUpMethod_05_execute_push_up_metho
 { #category : #'examples - push up variable' }
 GtPharoMethodCoderByScripterExamples >> forPushUpVariable_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter rootClass |
 	aScripter := self
 			scripterForBlock: [ | env method coder |
@@ -8311,7 +8264,6 @@ GtPharoMethodCoderByScripterExamples >> forPushUpVariable_05_execute_push_up [
 { #category : #'examples - remove parameter' }
 GtPharoMethodCoderByScripterExamples >> forRemoveParameter_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -8467,7 +8419,6 @@ GtPharoMethodCoderByScripterExamples >> forRemoveParameter_05_execute_remove_par
 { #category : #'examples - split cascade' }
 GtPharoMethodCoderByScripterExamples >> forSplitCascade_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -8509,7 +8460,6 @@ GtPharoMethodCoderByScripterExamples >> forSplitCascade_01_setup [
 { #category : #'examples - split cascade' }
 GtPharoMethodCoderByScripterExamples >> forSplitCascade_02_start [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self forSplitCascade_01_setup.
 	self openContextMenu: scripter.
@@ -8531,7 +8481,6 @@ GtPharoMethodCoderByScripterExamples >> forSplitCascade_02_start [
 { #category : #'examples - split cascade' }
 GtPharoMethodCoderByScripterExamples >> forSplitCascade_03_enter_variable [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self forSplitCascade_02_start.
 
@@ -8598,7 +8547,6 @@ GtPharoMethodCoderByScripterExamples >> forSplitCascade_03_enter_variable [
 { #category : #'examples - split cascade' }
 GtPharoMethodCoderByScripterExamples >> forSplitCascade_04_check_results [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter |
 	scripter := self forSplitCascade_03_enter_variable.
 
@@ -8646,7 +8594,6 @@ GtPharoMethodCoderByScripterExamples >> forSplitCascade_04_check_results [
 { #category : #'examples - extract method' }
 GtPharoMethodCoderByScripterExamples >> forUnaryExtraction_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -8976,7 +8923,6 @@ GtPharoMethodCoderByScripterExamples >> forUnaryExtraction_09_apply_refactoring 
 { #category : #'examples - move method' }
 GtPharoMethodCoderByScripterExamples >> forUnaryMoveMethod_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -9291,7 +9237,6 @@ GtPharoMethodCoderByScripterExamples >> forUnaryMoveMethod_04_execute_move_metho
 { #category : #'examples - rename method' }
 GtPharoMethodCoderByScripterExamples >> forUnaryRename_01_setup [
 	<gtExample>
-	<after: #cleanUp>
 	| aScripter |
 	aScripter := self
 			scripterForBlock: [ | aCoder |
@@ -9662,7 +9607,6 @@ GtPharoMethodCoderByScripterExamples >> initializeDummyOneObject [
 { #category : #'examples - inline forward view' }
 GtPharoMethodCoderByScripterExamples >> inlineForwardView [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter count found changes |
 	scripter := self
 			scripterForBlock: [ | aCoder |
@@ -11522,7 +11466,6 @@ GtPharoMethodCoderByScripterExamples >> performRefactoringAndCheckSelector: newS
 { #category : #'examples - push down method' }
 GtPharoMethodCoderByScripterExamples >> pushDownClassMethod [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter selector class |
 	scripter := self
 			scripterForBlock: [ | rootClass method coder |
@@ -11716,7 +11659,6 @@ GtPharoMethodCoderByScripterExamples >> referencedExampleMethodCoderUI_NoExample
 { #category : #'examples - rename variable' }
 GtPharoMethodCoderByScripterExamples >> renameClassInstanceVariable [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter coder |
 	scripter := self
 			scripterForBlock: [ coder := GtPharoMethodCoderExamples new forUnaryClassMethod.
@@ -12774,7 +12716,6 @@ GtPharoMethodCoderByScripterExamples >> undoRedoAfterTyping [
 { #category : #'examples - undo/redo' }
 GtPharoMethodCoderByScripterExamples >> undoRedoRecompileMethod [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter rootClass originalSource |
 	scripter := self
 			scripterForBlock: [ | method coder |
@@ -12841,7 +12782,6 @@ GtPharoMethodCoderByScripterExamples >> undoRedoRecompileMethod [
 { #category : #'examples - undo/redo' }
 GtPharoMethodCoderByScripterExamples >> undoRedoRemoveMethod [
 	<gtExample>
-	<after: #cleanUp>
 	| scripter rootClass selector originalSource |
 	scripter := self
 			scripterForBlock: [ | method coder |

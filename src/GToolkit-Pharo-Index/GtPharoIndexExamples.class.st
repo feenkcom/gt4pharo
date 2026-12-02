@@ -403,6 +403,30 @@ GtPharoIndexExamples >> classReferenceInsideBlock [
 ]
 
 { #category : #examples }
+GtPharoIndexExamples >> classSideReshapeDoesNotCountClassTwice [
+	"A class-side reshape announces the class as added again, but the class is still the same class"
+
+	<gtExample>
+	<return: #Symbol>
+	| aName aPackageName aClass anIndex |
+	aName := ('GtIndexReshape' , (UUID new asString36 first: 6)) asSymbol.
+	aPackageName := 'GtIndexReshapeTemporary'.
+	anIndex := GtPharoIndex current.
+	[ aClass := self temporaryClassNamed: aName in: aPackageName.
+	self assert: (anIndex globalCache weightOf: aName) equals: 1.
+
+	aClass class instanceVariableNames: 'default'.
+	self assert: (anIndex globalCache weightOf: aName) equals: 1.
+
+	aClass addInstVarNamed: 'value'.
+	self assert: (anIndex globalCache weightOf: aName) equals: 1 ]
+		ensure: [ self removeTemporaryClassNamed: aName inPackage: aPackageName ].
+
+	self assert: (anIndex globalCache includes: aName) not.
+	^ aName
+]
+
+{ #category : #examples }
 GtPharoIndexExamples >> classVarShadowsClass [
 	<gtExample>
 	| node originalWeight |
@@ -635,6 +659,46 @@ GtPharoIndexExamples >> removePoolVar [
 ]
 
 { #category : #examples }
+GtPharoIndexExamples >> removeTemporaryClassNamed: aName inPackage: aPackageName [
+	"Remove the class and make sure that the index does not keep a node of it, whatever the test result is"
+
+	| aGlobalCache |
+	Smalltalk globals at: aName ifPresent: [ :aClass | aClass removeFromSystem ].
+	PackageOrganizer default
+		packageNamed: aPackageName
+		ifPresent: [ :aPackage | aPackage removeFromSystem ].
+	aGlobalCache := GtPharoIndex current globalCache.
+	(aGlobalCache nodeFor: aName)
+		ifNotNil: [ :aNode | aGlobalCache remove: aName weight: aNode weight ]
+]
+
+{ #category : #examples }
+GtPharoIndexExamples >> removedClassIsDroppedFromGlobalCache [
+	"A class that does not exist anymore is not in the global cache, even if other methods still reference it"
+
+	<gtExample>
+	<return: #Symbol>
+	| aName aPackageName aClass aUser anIndex |
+	aName := ('GtIndexRemoved' , (UUID new asString36 first: 6)) asSymbol.
+	aPackageName := 'GtIndexRemovedTemporary'.
+	anIndex := GtPharoIndex current.
+	[ aClass := self temporaryClassNamed: aName in: aPackageName.
+	aUser := self temporaryClassNamed: (aName , 'User') asSymbol in: aPackageName.
+	aUser compile: 'useIt ^ ' , aName.
+	self assert: (anIndex globalCache weightOf: aName) equals: 2.
+
+	aClass removeFromSystem.
+
+	self assert: (Smalltalk globals includesKey: aName) not.
+	self assert: (anIndex globalCache includes: aName) not ]
+		ensure: [ self
+				removeTemporaryClassNamed: (aName , 'User') asSymbol
+				inPackage: aPackageName.
+			self removeTemporaryClassNamed: aName inPackage: aPackageName ].
+	^ aName
+]
+
+{ #category : #examples }
 GtPharoIndexExamples >> removingWords [
 	<gtExample>
 	| index selectors |
@@ -646,6 +710,27 @@ GtPharoIndexExamples >> removingWords [
 	selectors := (index asyncSelectorsForWord: '') toArray wait.
 	self assert: selectors size equals: 0.
 	^ index
+]
+
+{ #category : #examples }
+GtPharoIndexExamples >> reshapedClassIsDroppedFromGlobalCacheOnRemoval [
+	"A class that was reshaped and removed afterwards does not stay in the global cache"
+
+	<gtExample>
+	<return: #Symbol>
+	| aName aPackageName aClass anIndex |
+	aName := ('GtIndexReshapedRemoved' , (UUID new asString36 first: 6)) asSymbol.
+	aPackageName := 'GtIndexReshapedRemovedTemporary'.
+	anIndex := GtPharoIndex current.
+	[ aClass := self temporaryClassNamed: aName in: aPackageName.
+	aClass class instanceVariableNames: 'default'.
+	aClass class compile: 'default ^ default'.
+
+	aClass removeFromSystem.
+
+	self assert: (anIndex globalCache includes: aName) not ]
+		ensure: [ self removeTemporaryClassNamed: aName inPackage: aPackageName ].
+	^ aName
 ]
 
 { #category : #examples }
@@ -665,6 +750,13 @@ GtPharoIndexExamples >> symbolIsAlsoClassReference [
 			globalVariableReferencesTo: (self class environment bindingOf: #OrderedCollection).
 	self assert: (refs includes: thisContext method).
 	^ refs
+]
+
+{ #category : #examples }
+GtPharoIndexExamples >> temporaryClassNamed: aName in: aPackageName [
+	^ (Object << aName)
+		package: aPackageName;
+		install
 ]
 
 { #category : #accessing }

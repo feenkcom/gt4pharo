@@ -154,7 +154,8 @@ GtPharoNoIndexExamples >> asyncSelectorsForWordUsesOriginalFFILiterals [
 			self assert: (original allLiterals includes: symbol).
 			indexed := (index asyncSelectorsForWord: symbol) toArray wait.
 			scanned := (GtPharoNoIndex new asyncSelectorsForWord: symbol) toArray wait.
-			self assert: (indexed includes: symbol).
+			"The index answers the names it holds as Strings, the scan answers the Symbol literals"
+			self assert: (indexed includesSameContentAs: symbol).
 			self assert: (scanned includes: symbol).
 			original ]
 ]

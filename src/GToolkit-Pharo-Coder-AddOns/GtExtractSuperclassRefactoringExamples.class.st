@@ -126,6 +126,31 @@ GtExtractSuperclassRefactoringExamples >> extractSuperclass [
 	^ model
 ]
 
+{ #category : #examples }
+GtExtractSuperclassRefactoringExamples >> extractSuperclassInTaggedPackage [
+	<gtExample>
+	| model refactoring packageName superclass |
+	model := GtRBNamespace new.
+	model defineClass: 'Object << #GtPlacementPreviewChild; package: #Unclassified'.
+	packageName := self class package name , '-PlacementPreview-'
+			, UUID new asString.
+	refactoring := GtExtractSuperclassRefactoring
+			model: model
+			addClass: #GtPlacementPreviewParent
+			superclass: #Object
+			subclasses: #(GtPlacementPreviewChild)
+			package: packageName
+			tag: 'Placement-Tag'.
+	refactoring primitiveExecute.
+	superclass := model classNamed: #GtPlacementPreviewParent.
+	self assert: superclass packageName equals: packageName.
+	self assert: superclass tagName equals: 'Placement-Tag'.
+	self
+		assert: (model classNamed: #GtPlacementPreviewChild) superclass
+		equals: superclass.
+	^ superclass
+]
+
 { #category : #accessing }
 GtExtractSuperclassRefactoringExamples >> invalidSubclasses [
 	<gtExample>

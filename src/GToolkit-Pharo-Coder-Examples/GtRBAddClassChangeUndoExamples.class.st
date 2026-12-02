@@ -131,6 +131,84 @@ GtRBAddClassChangeUndoExamples >> isolatedChangeManagerDuring: aBlock [
 		isolatedInstanceDuring: [ :aChangeManager | [ aBlock cull: aChangeManager ] ensure: [ self cleanUp ] ]
 ]
 
+{ #category : #examples }
+GtRBAddClassChangeUndoExamples >> moveClassToNewLegacyPackageAndUndo [
+	<gtExample>
+	^ self
+		isolatedChangeManagerDuring: [ :changeManager | 
+			| sourcePackage targetClass sourceTag destination model |
+			self newEnvironment.
+			sourcePackage := self packageName.
+			targetClass := (self packageOrganizer packageNamed: sourcePackage)
+					definedClasses anyOne.
+			sourceTag := targetClass packageTagName.
+			destination := ('GtPlacementPreview' , (UUID new asString copyWithout: $-))
+					asSymbol.
+			[ model := GtRBNamespace new.
+			(GtRBMoveClassToPackageRefactoring
+				model: model
+				move: targetClass name
+				to: destination) primitiveExecute.
+			self assert: (model includesPackageNamed: destination).
+			model changes gtExecuteWithUndo.
+			self assert: targetClass packageName equals: destination.
+			self assert: targetClass packageTag isRoot.
+			changeManager undoChange.
+			self assert: targetClass packageName equals: sourcePackage.
+			self assert: targetClass packageTagName equals: sourceTag.
+			self assert: (self packageOrganizer includesPackageNamed: destination) not.
+			model ]
+				ensure: [ targetClass package: sourcePackage tag: sourceTag.
+					self packageOrganizer removePackage: destination ] ]
+]
+
+{ #category : #examples }
+GtRBAddClassChangeUndoExamples >> moveClassToTaggedPackageUndoRedo [
+	<gtExample>
+	^ self
+		isolatedChangeManagerDuring: [ :changeManager | 
+			| className movedClass destination model refactoring |
+			self newEnvironment.
+			className := self classNamed: 'PlacementSource'.
+			model := GtRBNamespace new.
+			refactoring := GtRBAddClassWithVarsRefactoring
+					model: model
+					addClass: className
+					superclass: #Object
+					subclasses: #()
+					package: self packageName
+					tag: nil.
+			refactoring
+				instanceVariableNames: #('placementValue');
+				primitiveExecute.
+			model changes gtExecuteWithUndo.
+			movedClass := Smalltalk classNamed: className.
+			self assert: (movedClass instVarNames includes: #placementValue).
+			destination := (self packageName , '-PlacementDestination') asSymbol.
+			[ model := GtRBNamespace new.
+			refactoring := GtRBMoveClassToPackageRefactoring
+					model: model
+					move: className
+					toPackage: destination
+					tag: 'Placement-Tag'.
+			refactoring primitiveExecute.
+			model changes gtExecuteWithUndo.
+			self assert: movedClass packageName equals: destination.
+			self assert: movedClass packageTagName equals: #'Placement-Tag'.
+			changeManager undoChange.
+			self assert: movedClass packageName equals: self packageName.
+			self assert: movedClass packageTag isRoot.
+			changeManager redoChange.
+			self assert: movedClass packageName equals: destination.
+			self assert: movedClass packageTagName equals: #'Placement-Tag'.
+			changeManager undoChange.
+			self assert: movedClass packageName equals: self packageName.
+			self assert: movedClass packageTag isRoot.
+			model ]
+				ensure: [ movedClass package: self packageName tag: nil.
+					self packageOrganizer removePackage: destination ] ]
+]
+
 { #category : #support }
 GtRBAddClassChangeUndoExamples >> newEnvironment [
 	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
@@ -228,6 +306,52 @@ GtRBAddClassChangeUndoExamples >> snapshotOf: someClassNames [
 								aClass definitionString.
 								aClass classSide slots collect: #definitionString as: Array} ]) ]
 		as: Array
+]
+
+{ #category : #examples }
+GtRBAddClassChangeUndoExamples >> traitRefactoringsPreserveTaggedPlacement [
+	<gtExample>
+	^ self
+		isolatedChangeManagerDuring: [ :changeManager | 
+			| name target refactoring assertPlacement applyRefactoring |
+			self newEnvironment.
+			name := self classNamed: 'TraitPlacement'.
+			(GtRBAddClassChange
+				definitionString: (self
+						definitionOf: name
+						superclass: 'Object'
+						slots: '{#value}') , '; tag: ''Placement-Tag''; classSlots: {#classValue}')
+				gtExecuteWithUndo.
+			assertPlacement := [ :hasTrait | 
+				target := Smalltalk classNamed: name.
+				self assert: target packageName equals: self packageName.
+				self assert: target packageTagName equals: #'Placement-Tag'.
+				self assert: (target instVarNames includes: #value).
+				self assert: (target classSide instVarNames includes: #classValue).
+				self assert: target hasTraitComposition equals: hasTrait ].
+			applyRefactoring := [ :aRefactoring | 
+				self assert: (aRefactoring model isKindOf: GtRBNamespace).
+				aRefactoring primitiveExecute.
+				aRefactoring model changes gtExecuteWithUndo ].
+			assertPlacement value: false.
+			applyRefactoring
+				value: (GtRBAddTraitUsageRefactoring traitName: #TAssertable class: target).
+			assertPlacement value: true.
+			applyRefactoring
+				value: (GtRBRemoveTraitUsageRefactoring traitName: #TAssertable class: target).
+			assertPlacement value: false.
+			changeManager undoChange.
+			assertPlacement value: true.
+			changeManager undoChange.
+			assertPlacement value: false.
+			refactoring := GtRBAddTraitUsageToClassByNameRefactoring
+					traitName: #TAssertable
+					inClassNamed: name.
+			applyRefactoring value: refactoring.
+			assertPlacement value: true.
+			changeManager undoChange.
+			assertPlacement value: false.
+			refactoring model ]
 ]
 
 { #category : #'examples - undo and redo' }

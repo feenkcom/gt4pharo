@@ -41,13 +41,13 @@ GtRenamerExamples >> applyInstanceVariableRename [
 				key: BlKeyboardKey return ].
 
 	self
-		assert: (realClass instVarNames includes: newName)
+		assert: (realClass instVarNames includesSameContentAs: newName)
 		description: [ 'Expected {2}''s {1} instance variable name: {3}'
 				format: {newName.
 						realClass.
 						realClass instVarNames} ].
 	self
-		assert: (realClass instVarNames includes: originalName) not
+		assert: (realClass instVarNames includesSameContentAs: originalName) not
 		description: [ 'Unexpected {2}''s {1} instance variable: {3}'
 				format: {originalName.
 						realClass.

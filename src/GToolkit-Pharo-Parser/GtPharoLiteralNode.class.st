@@ -16,10 +16,10 @@ GtPharoLiteralNode >> gtIsBaselineName [
 		at: ('BaselineOf' , self literalValue) asSymbol
 		ifAbsent: [ ^ false ].
 	self topParent
-		withAllNodesDo: [ :each | 
+		withAllNodesDo: [ :each |
 			(each isErrorNode not
 				and: [ (each isSymbol or: [ each isString ])
-						and: [ each literalValue = self literalValue ] ])
+						and: [ each literalValue sameContentAs: self literalValue ] ])
 				ifTrue: [ each parent isMessage
 						ifTrue: [ | index |
 							index := each parent arguments identityIndexOf: each.
@@ -33,10 +33,10 @@ GtPharoLiteralNode >> gtIsBaselinePackageName [
 	(self isString or: [ self isSymbol ]) ifFalse: [ ^ false ].
 	self packageOrganizer packageNamed: self literalValue ifAbsent: [ ^ false ].
 	self topParent
-		withAllNodesDo: [ :each | 
+		withAllNodesDo: [ :each |
 			(each isErrorNode not
 				and: [ (each isSymbol or: [ each isString ])
-						and: [ each literalValue = self literalValue ] ])
+						and: [ each literalValue sameContentAs: self literalValue ] ])
 				ifTrue: [ each parent isMessage
 						ifTrue: [ | index |
 							index := each parent arguments identityIndexOf: each.

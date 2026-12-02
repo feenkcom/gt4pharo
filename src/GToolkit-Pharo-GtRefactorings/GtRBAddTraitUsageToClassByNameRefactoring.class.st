@@ -43,7 +43,7 @@ GtRBAddTraitUsageToClassByNameRefactoring >> basicTransform [
 			ifNil: [ traitName ]
 			ifNotNil: [ :exp | exp , ' + ' , traitName ].
 	class traitExpression: newExpression.
-	self model changes defineClass: class gtDefinitionString
+	self model defineClass: class gtDefinitionString
 ]
 
 { #category : #private }

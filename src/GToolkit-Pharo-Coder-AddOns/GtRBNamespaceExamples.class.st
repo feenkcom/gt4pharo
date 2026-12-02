@@ -4,6 +4,22 @@ Class {
 	#category : #'GToolkit-Pharo-Coder-AddOns-Examples'
 }
 
+{ #category : #examples }
+GtRBNamespaceExamples >> addPackageMakesItAvailableInPreview [
+	<gtExample>
+	| model packageName package |
+	model := GtRBNamespace new.
+	packageName := ('GtPlacementPreview-' , UUID new asString) asSymbol.
+	self assert: (model includesPackageNamed: packageName) not.
+	model addPackageNamed: packageName.
+	self assert: (model includesPackageNamed: packageName).
+	package := model packageNamed: packageName.
+	self assert: package name equals: packageName.
+	self assert: package model == model.
+	self assert: (self packageOrganizer includesPackageNamed: packageName) not.
+	^ package
+]
+
 { #category : #accessing }
 GtRBNamespaceExamples >> convertToSiblingRefactoring [
 	<gtExample>
@@ -34,6 +50,87 @@ GtRBNamespaceExamples >> defineClassWithClassSlotsUpdatesMetaclassVariables [
 	self assert: class instanceVariableNames asArray equals: #('a' 'b').
 	self assert: class classSide instanceVariableNames asArray equals: #('c' 'd').
 	^ class
+]
+
+{ #category : #examples }
+GtRBNamespaceExamples >> defineClassWithEmptyTagUsesPackageRoot [
+	<gtExample>
+	| model packageName change modelClass |
+	model := GtRBNamespace new.
+	packageName := GtRBAddClassChange package name.
+	change := model
+			defineClass: 'Object << #GtPackagePlacementPreview; package: ' , packageName printString
+					, '; tag: '''''.
+	modelClass := model classNamed: #GtPackagePlacementPreview.
+	self assert: change category equals: packageName.
+	self assert: modelClass packageName equals: packageName asSymbol.
+	self assert: modelClass tagName isNil.
+	^ modelClass
+]
+
+{ #category : #examples }
+GtRBNamespaceExamples >> defineClassWithExplicitPackageAndTag [
+	<gtExample>
+	| model packageName change modelClass |
+	model := GtRBNamespace new.
+	packageName := GtRBAddClassChange package name , '-PlacementPreview-'
+			, UUID new asString.
+	change := model
+			defineClass: 'Object << #GtPackagePlacementPreview; package: ' , packageName printString
+					, '; tag: ''Examples-Preview'''.
+	modelClass := model classNamed: #GtPackagePlacementPreview.
+	self assert: change category equals: packageName , '-Examples-Preview'.
+	self assert: modelClass packageName equals: packageName asSymbol.
+	self assert: modelClass tagName equals: 'Examples-Preview'.
+	^ modelClass
+]
+
+{ #category : #examples }
+GtRBNamespaceExamples >> defineClassWithExplicitPackageAtRoot [
+	<gtExample>
+	| model packageName change modelClass |
+	model := GtRBNamespace new.
+	packageName := GtRBAddClassChange package name , '-PlacementPreview-'
+			, UUID new asString.
+	change := model
+			defineClass: 'Object << #GtPackagePlacementPreview; package: ' , packageName printString.
+	modelClass := model classNamed: #GtPackagePlacementPreview.
+	self assert: change category equals: packageName.
+	self assert: modelClass packageName equals: packageName asSymbol.
+	self assert: modelClass tagName isNil.
+	^ modelClass
+]
+
+{ #category : #examples }
+GtRBNamespaceExamples >> defineClassWithLegacyCategory [
+	<gtExample>
+	| model packageName category change modelClass |
+	model := GtRBNamespace new.
+	packageName := GtRBAddClassChange package name.
+	category := packageName , '-' , GtRBAddClassChange packageTag name.
+	change := model
+			defineClass: 'Object subclass: #GtPackagePlacementPreview instanceVariableNames: '''' classVariableNames: '''' poolDictionaries: '''' category: '
+					, category printString.
+	modelClass := model classNamed: #GtPackagePlacementPreview.
+	self assert: change category equals: category.
+	self assert: modelClass packageName equals: packageName asSymbol.
+	self assert: modelClass tagName equals: GtRBAddClassChange packageTag name asString.
+	^ modelClass
+]
+
+{ #category : #examples }
+GtRBNamespaceExamples >> definitionUsesLegacyCategoryWithoutPackage [
+	<gtExample>
+	| model class definition |
+	model := GtRBNamespace new.
+	model defineClass: 'Object << #GtUnpackagedDefinitionPreview'.
+	class := model classNamed: #GtUnpackagedDefinitionPreview.
+	definition := class gtDefinitionString.
+	self assert: class packageName isNil.
+	self assert: (definition includesSubstring: 'category:').
+	self
+		assert: (definition includesSubstring: 'subclass: #GtUnpackagedDefinitionPreview').
+	^ definition
 ]
 
 { #category : #accessing }

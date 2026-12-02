@@ -4,6 +4,33 @@ Class {
 	#category : #'GToolkit-Pharo-GtRefactorings-Examples'
 }
 
+{ #category : #'examples - baselines' }
+GtRBParseTreeRewriterExamples >> baselineMethodNamingBrickAsBaselineAndAsPackage [
+	"Brick is a baseline (BaselineOfBrick) and a package; this baseline method names the baseline with a String and the package with a Symbol"
+
+	^ 'baseline: spec
+	spec for: #common do: [
+		spec baseline: ''Brick'' with: [ spec repository: ''github://feenkcom/Brick:main/src'' ].
+		spec package: #Brick ]'
+]
+
+{ #category : #'examples - baselines' }
+GtRBParseTreeRewriterExamples >> baselineNameAlsoUsedAsPackageIsNotABaselineName [
+	"Renaming the baseline class must not rewrite a literal that also names a package in the same method"
+
+	<gtExample>
+	<return: #OCLiteralValueNode>
+	| ast baselineLiteral |
+	ast := RBParser parseMethod: self baselineMethodNamingBrickAsBaselineAndAsPackage.
+	baselineLiteral := ast allChildren
+			detect: [ :each | each isLiteralNode and: [ each value isSymbol not and: [ each value = 'Brick' ] ] ].
+	self assert: baselineLiteral gtIsBaselineName not.
+	self
+		assert: (RBParser parseMethod: 'baseline: spec spec baseline: ''Brick'' with: [ ]') body statements first arguments first
+				gtIsBaselineName.
+	^ baselineLiteral
+]
+
 { #category : #examples }
 GtRBParseTreeRewriterExamples >> convertAtPutMethodToPutAt [
 	<gtExample>
@@ -124,6 +151,22 @@ GtRBParseTreeRewriterExamples >> nonRecursiveIfNil [
 	self assert: (rewriter executeTree: (RBParser parseMethod: before)).
 	self assert: rewriter tree equals: (RBParser parseMethod: after).
 	^ rewriter tree
+]
+
+{ #category : #'examples - baselines' }
+GtRBParseTreeRewriterExamples >> packageNameAlsoUsedAsBaselineIsNotAPackageName [
+	"Renaming the package must not rewrite a literal that also names a baseline in the same method"
+
+	<gtExample>
+	<return: #OCLiteralValueNode>
+	| ast packageLiteral |
+	ast := RBParser parseMethod: self baselineMethodNamingBrickAsBaselineAndAsPackage.
+	packageLiteral := ast allChildren detect: [ :each | each isLiteralNode and: [ each value == #Brick ] ].
+	self assert: packageLiteral gtIsBaselinePackageName not.
+	self
+		assert: (RBParser parseMethod: 'baseline: spec spec package: #Brick') body statements first arguments first
+				gtIsBaselinePackageName.
+	^ packageLiteral
 ]
 
 { #category : #examples }

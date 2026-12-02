@@ -18,7 +18,7 @@ GtRBRemoveTraitUsageRefactoring >> applicabilityPreconditions [
 { #category : #transforming }
 GtRBRemoveTraitUsageRefactoring >> basicTransform [
 	class traitExpression: self traitExpressionAfterRemoval.
-	self model changes defineClass: class gtDefinitionString
+	self model defineClass: class gtDefinitionString
 ]
 
 { #category : #preconditions }

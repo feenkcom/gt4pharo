@@ -185,6 +185,75 @@ GtBaseRefactoringExamples >> failRenameProtocol [
 ]
 
 { #category : #examples }
+GtBaseRefactoringExamples >> moveClassToExplicitPackageAndTag [
+	<gtExample>
+	| model refactoring destination class |
+	model := GtRBNamespace new.
+	destination := (self class package name , '-PlacementPreview-'
+			, UUID new asString) asSymbol.
+	refactoring := GtRBMoveClassToPackageRefactoring
+			model: model
+			move: self class name
+			toPackage: destination
+			tag: 'Placement-Tag'.
+	refactoring primitiveExecute.
+	class := model classNamed: self class name.
+	self assert: class packageName equals: destination.
+	self assert: class tagName equals: 'Placement-Tag'.
+	self assert: (model includesPackageNamed: destination).
+	self
+		assert: (model changes changes
+				anySatisfy: [ :change | 
+					(change isKindOf: RBClassRepackagingChange)
+						and: [ change packageName = destination and: [ change tagName = 'Placement-Tag' ] ] ]).
+	^ model
+]
+
+{ #category : #examples }
+GtBaseRefactoringExamples >> moveClassUsingLegacyCategory [
+	<gtExample>
+	| model refactoring destination class |
+	model := GtRBNamespace new.
+	destination := GtRBNamespace.
+	refactoring := GtRBMoveClassToPackageRefactoring
+			model: model
+			move: self class name
+			to: destination category.
+	refactoring primitiveExecute.
+	class := model classNamed: self class name.
+	self assert: class packageName equals: destination package name.
+	self assert: class tagName equals: destination packageTag name asString.
+	self
+		assert: (model changes changes
+				anySatisfy: [ :change | change isKindOf: GtRBClassPackageChange ]).
+	self assert: model changes changes size equals: 1.
+	^ model
+]
+
+{ #category : #examples }
+GtBaseRefactoringExamples >> moveClassesUsingNewLegacyCategory [
+	<gtExample>
+	| model destination classNames |
+	model := GtRBNamespace new.
+	destination := ('GtPlacementPreview' , (UUID new asString copyWithout: $-))
+			asSymbol.
+	classNames := {self class name.
+			GtRBMoveClassToPackageRefactoring name}.
+	classNames
+		do: [ :className | 
+			(GtRBMoveClassToPackageRefactoring
+				model: model
+				move: className
+				to: destination) primitiveExecute.
+			self assert: (model classNamed: className) packageName equals: destination.
+			self assert: (model includesPackageNamed: destination) ].
+	self
+		assert: (model changes changes count: [ :change | change isKindOf: RBAddPackageChange ])
+		equals: 1.
+	^ model
+]
+
+{ #category : #examples }
 GtBaseRefactoringExamples >> removeTraitGivenByTypedName [
 	"A trait name typed by the user (a String) is removed from a trait composition, as the precondition finds it"
 
@@ -203,6 +272,26 @@ GtBaseRefactoringExamples >> removeTraitGivenByTypedName [
 				formattedCode
 		equals: 'TGtExampleAssertable'.
 	^ refactoring
+]
+
+{ #category : #examples }
+GtBaseRefactoringExamples >> repackageClassAtExplicitPackageRoot [
+	<gtExample>
+	| model refactoring destination class |
+	model := GtRBNamespace new.
+	destination := (self class package name , '-PlacementPreview-'
+			, UUID new asString) asSymbol.
+	refactoring := GtRBPackageClassRefactoring new
+			model: model;
+			class: self class
+				packageName: destination
+				tagName: '';
+			yourself.
+	refactoring primitiveExecute.
+	class := model classNamed: self class name.
+	self assert: class packageName equals: destination.
+	self assert: class tagName isNil.
+	^ class
 ]
 
 { #category : #private }

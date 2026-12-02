@@ -4,7 +4,9 @@ Class {
 	#instVars : [
 		'superclass',
 		'subclasses',
-		'category'
+		'category',
+		'packageName',
+		'tagName'
 	],
 	#category : #'GToolkit-Pharo-Coder-AddOns-Refactoring'
 }
@@ -19,11 +21,34 @@ GtExtractSuperclassRefactoring class >> addClass: aName superclass: aClass subcl
 ]
 
 { #category : #'instance creation' }
+GtExtractSuperclassRefactoring class >> addClass: aName superclass: aClass subclasses: aCollection package: aPackageName tag: aTagName [
+	^ (self
+		addClass: aName
+		superclass: aClass
+		subclasses: aCollection
+		category: nil)
+		package: aPackageName tag: aTagName;
+		yourself
+]
+
+{ #category : #'instance creation' }
 GtExtractSuperclassRefactoring class >> model: aRBSmalltalk addClass: aName superclass: aClass subclasses: aCollection category: aSymbol [
 	^ (self model: aRBSmalltalk className: aName)
 		superclass: aClass;
 		subclasses: aCollection;
 		category: aSymbol;
+		yourself
+]
+
+{ #category : #'instance creation' }
+GtExtractSuperclassRefactoring class >> model: aRBNamespace addClass: aName superclass: aClass subclasses: aCollection package: aPackageName tag: aTagName [
+	^ (self
+		model: aRBNamespace
+		addClass: aName
+		superclass: aClass
+		subclasses: aCollection
+		category: nil)
+		package: aPackageName tag: aTagName;
 		yourself
 ]
 
@@ -48,12 +73,14 @@ GtExtractSuperclassRefactoring >> category: anObject [
 { #category : #accessing }
 GtExtractSuperclassRefactoring >> createNewClass [
 	self
-		performCompositeRefactoring: (GtRBAddClassWithVarsRefactoring
+		performCompositeRefactoring: ((GtRBAddClassWithVarsRefactoring
 				model: self model
 				addClass: className
 				superclass: superclass
 				subclasses: subclasses
 				category: category)
+				package: packageName tag: tagName;
+				yourself)
 ]
 
 { #category : #transforming }
@@ -92,6 +119,12 @@ GtExtractSuperclassRefactoring >> createSubclassResponsibilityMethods: aClass [
 { #category : #accessing }
 GtExtractSuperclassRefactoring >> gtDescription [
 	^ 'Extract superclass ' , className
+]
+
+{ #category : #accessing }
+GtExtractSuperclassRefactoring >> package: aPackageName tag: aTagName [
+	packageName := aPackageName.
+	tagName := aTagName
 ]
 
 { #category : #preconditions }
