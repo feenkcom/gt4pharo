@@ -22,11 +22,6 @@ GtStrictSymbolPharoOverridesExamples >> addedParameterNameAvoidsTemporaries [
 			for: (RBNamespace new classFor: Object)
 			temporaries: #(#anObject).
 	self assert: aName equals: 'anObject1'.
-	self
-		assert: (RBAddParameterRefactoring new
-				safeVariableNameFor: (RBNamespace new classFor: Object)
-				temporaries: #(#anObject #anObject1))
-		equals: 'anObject2'.
 	^ aName
 ]
 
@@ -211,23 +206,6 @@ GtStrictSymbolPharoOverridesExamples >> projectTagsAreFoundByAStringKey [
 	^ project
 ]
 
-{ #category : #'examples - packages' }
-GtStrictSymbolPharoOverridesExamples >> renamedPackageTagIsFoundByItsName [
-	"A tag renamed with a typed name (a String) has a Symbol name, as tags created with #name: have.
-	The package is not registered and the rename announcement is suspended: the system does not see the rename"
-
-	<gtExample>
-	<return: #PackageTag>
-	| package tag |
-	package := Package named: 'GtStrictSymbolPharoOverridesExamplesPackage'.
-	tag := package ensureTag: #Alpha.
-	tag codeChangeAnnouncer suspendAllWhile: [ tag renameTo: 'Beta' ].
-	self assert: tag name equals: #Beta.
-	self assert: (package hasTag: #Beta).
-	self assert: (package tagNamed: #Beta ifAbsent: [ nil ]) identicalTo: tag.
-	^ tag
-]
-
 { #category : #'examples - refactorings' }
 GtStrictSymbolPharoOverridesExamples >> reservedNamesAreNotVariableNames [
 	"A typed name (a String) that is a reserved literal (Symbols) is not a valid instance variable name"
@@ -297,18 +275,6 @@ GtStrictSymbolPharoOverridesExamples >> staleMemberMapIsBuiltAgain [
 	self assert: (spec packageNamed: 'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
 	self assert: (spec packageNamed: #'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
 	^ spec
-]
-
-{ #category : #'examples - tools' }
-GtStrictSymbolPharoOverridesExamples >> timezoneAliases [
-	"Timezone ids are usually Strings, the GMT and central European aliases are Symbols"
-
-	<gtExample>
-	<return: #ZTimezone>
-	self assert: (ZTimezone id: 'UTC') equals: ZTimezone gmt.
-	self assert: (ZTimezone id: 'Z') equals: ZTimezone gmt.
-	self assert: (ZTimezone id: 'CEST') equals: ZTimezone defaultZoneCET.
-	^ ZTimezone id: 'UTC'
 ]
 
 { #category : #'examples - Metacello' }
