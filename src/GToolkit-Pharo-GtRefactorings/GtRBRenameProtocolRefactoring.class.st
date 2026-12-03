@@ -59,9 +59,11 @@ GtRBRenameProtocolRefactoring >> privateTransform [
 
 { #category : #initialization }
 GtRBRenameProtocolRefactoring >> renameProtocol: anOldName in: aClass to: aNewName [
+	"Protocol names are Symbols: keep the old name as one, so that it finds the protocol whatever its kind"
+
 	className := aClass name.
 	class := self model classFor: aClass.
-	oldName := anOldName.
+	oldName := anOldName asSymbol.
 	newName := aNewName
 ]
 

@@ -41,13 +41,11 @@ GtPharoPackageCoderElement >> buildPackageLabel [
 			id: GtPackageCoderPackageNameId;
 			aptitude: (BrGlamorousEditableLabelAptitude new
 					defaultBackground: Color transparent;
-					glamorousCodeFont;
-					bold;
-					fontSize: 18);
+					defaultFont: self theme header titleFont);
 			text: packageCoder package name;
 			margin: (BlInsets all: 0);
-			addAptitude: (BrGlamorousWithExplicitContextMenuAptitude new 
-				handleSubmenu: [ GtCoderPackageTarget menuItemsForObject: self package hostElement: self ]);
+			addAptitude: (BrGlamorousWithExplicitContextMenuAptitude new
+					handleSubmenu: [ GtCoderPackageTarget menuItemsForObject: self package hostElement: self ]);
 			whenKey: BlKeyCombination primaryB
 				labelDo: [ :aShortcutEvent | self phlow spawnTool: (GtPackageCoderTool forPackage: self package) ];
 			whenKey: BlKeyCombination primaryG
