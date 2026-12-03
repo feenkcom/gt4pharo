@@ -30,6 +30,36 @@ GtStrictSymbolComparisonPatchExamples >> assertIsStringWhenStrict [
 	^ self
 ]
 
+{ #category : #private }
+GtStrictSymbolComparisonPatchExamples >> assertNonStrictStringEquals: aMethod [
+	"Without strict comparison, aMethod (a patched String>>#=) answers what the Pharo String>>#= answers"
+
+	GtStrictSymbolComparisonFlag
+		useStrictComparison: false
+		during: [ #(#('abc' 'abc') #('abc' 'abd') #('abc' 'ab') #('' '') #('abc' #abc) #('abc' #abd) #('abc' 42) #('abc' nil))
+				do: [ :each |
+					self
+						assert: (self compare: each first to: each second with: aMethod)
+						equals: each first = each second ].
+			self assert: (self compare: 'abc' to: 'abc' asWideString with: aMethod).
+			self assert: (self compare: 'abc' asWideString to: 'abc' with: aMethod).
+			self assert: (self compare: 'abc' to: #abc with: aMethod) ]
+]
+
+{ #category : #private }
+GtStrictSymbolComparisonPatchExamples >> assertStrictStringEquals: aMethod [
+	"With strict comparison, aMethod (a patched String>>#=) answers false for a Symbol and compares Strings as before"
+
+	GtStrictSymbolComparisonFlag
+		useStrictComparison: true
+		during: [ self assert: (self compare: 'abc' to: #abc with: aMethod) not.
+			self assert: (self compare: 'abc' asWideString to: #abc with: aMethod) not.
+			self assert: (self compare: 'abc' to: 'abc' with: aMethod).
+			self assert: (self compare: 'abc' to: 'abc' asWideString with: aMethod).
+			self assert: (self compare: 'abc' to: 'abd' with: aMethod) not.
+			self assert: (self compare: '' to: '' with: aMethod) ]
+]
+
 { #category : #examples }
 GtStrictSymbolComparisonPatchExamples >> collectionIncludesSameContent [
 	"A String and a Symbol with the same characters are the same element for #includesSameContentAs:"
@@ -216,12 +246,53 @@ GtStrictSymbolComparisonPatchExamples >> strictComparisonFlagDuring [
 	^ self
 ]
 
+{ #category : #examples }
+GtStrictSymbolComparisonPatchExamples >> strictComparisonFlagSetByCommandLineIsClearedAtShutdown [
+	"At shutdown the flag is cleared when the command line asked for strict comparison: the saved image then does
+	not compare strictly in the startup handlers that run before the flag is set again"
+
+	<gtExample>
+	<return: #GtStrictSymbolComparisonPatchExamples>
+	GtStrictSymbolComparisonFlag
+		useStrictComparison: true
+		during: [ GtStrictSymbolComparisonFlag
+				clearIfRequestedByArguments: #('GlamorousToolkit.image' 'st' 'script.st' '--strictSymbolComparison').
+			self assert: Symbol strictComparison not ].
+	^ self
+]
+
+{ #category : #examples }
+GtStrictSymbolComparisonPatchExamples >> strictComparisonFlagSetByHandIsKeptAtShutdown [
+	"At shutdown a flag set by hand, without the command line option, is kept"
+
+	<gtExample>
+	<return: #GtStrictSymbolComparisonPatchExamples>
+	GtStrictSymbolComparisonFlag
+		useStrictComparison: true
+		during: [ GtStrictSymbolComparisonFlag clearIfRequestedByArguments: #('GlamorousToolkit.image' 'st' 'script.st').
+			self assert: Symbol strictComparison ].
+	^ self
+]
+
 { #category : #private }
 GtStrictSymbolComparisonPatchExamples >> stringEqualsMethod [
 	"String>>#= as installed by GtStrictSymbolInstallation>>#installStringAndSymbolEquals, compiled but not installed"
 
 	<return: #CompiledMethod>
 	^ String compiler compile: GtStrictSymbolInstallation new stringEqualsSource
+]
+
+{ #category : #examples }
+GtStrictSymbolComparisonPatchExamples >> stringEqualsPatchLogsOnlyWithLogging [
+	"Only the String>>#= of #installStringAndSymbolEqualsWithLogging refers to the logging signal"
+
+	<gtExample>
+	<return: #CompiledMethod>
+	| refersToSignal |
+	refersToSignal := [ :aMethod | aMethod literals anySatisfy: [ :each | each isVariableBinding and: [ each value == GtStrictSymbolEqualityArgumentSignal ] ] ].
+	self assert: (refersToSignal value: self stringEqualsMethod) not.
+	self assert: (refersToSignal value: self stringEqualsWithLoggingMethod).
+	^ self stringEqualsMethod
 ]
 
 { #category : #examples }
@@ -232,14 +303,7 @@ GtStrictSymbolComparisonPatchExamples >> stringEqualsPatchWithStrictComparison [
 	<return: #CompiledMethod>
 	| aMethod |
 	aMethod := self stringEqualsMethod.
-	GtStrictSymbolComparisonFlag
-		useStrictComparison: true
-		during: [ self assert: (self compare: 'abc' to: #abc with: aMethod) not.
-			self assert: (self compare: 'abc' asWideString to: #abc with: aMethod) not.
-			self assert: (self compare: 'abc' to: 'abc' with: aMethod).
-			self assert: (self compare: 'abc' to: 'abc' asWideString with: aMethod).
-			self assert: (self compare: 'abc' to: 'abd' with: aMethod) not.
-			self assert: (self compare: '' to: '' with: aMethod) ].
+	self assertStrictStringEquals: aMethod.
 	^ aMethod
 ]
 
@@ -252,16 +316,29 @@ GtStrictSymbolComparisonPatchExamples >> stringEqualsPatchWithoutStrictCompariso
 	| aMethod |
 	aMethod := self stringEqualsMethod.
 	self assert: aMethod isInstalled not.
-	GtStrictSymbolComparisonFlag
-		useStrictComparison: false
-		during: [ #(#('abc' 'abc') #('abc' 'abd') #('abc' 'ab') #('' '') #('abc' #abc) #('abc' #abd) #('abc' 42) #('abc' nil))
-				do: [ :each |
-					self
-						assert: (self compare: each first to: each second with: aMethod)
-						equals: each first = each second ].
-			self assert: (self compare: 'abc' to: 'abc' asWideString with: aMethod).
-			self assert: (self compare: 'abc' asWideString to: 'abc' with: aMethod).
-			self assert: (self compare: 'abc' to: #abc with: aMethod) ].
+	self assertNonStrictStringEquals: aMethod.
+	^ aMethod
+]
+
+{ #category : #private }
+GtStrictSymbolComparisonPatchExamples >> stringEqualsWithLoggingMethod [
+	"String>>#= as installed by GtStrictSymbolInstallation>>#installStringAndSymbolEqualsWithLogging, compiled but not installed"
+
+	<return: #CompiledMethod>
+	^ String compiler compile: GtStrictSymbolInstallation new stringEqualsWithLoggingSource
+]
+
+{ #category : #examples }
+GtStrictSymbolComparisonPatchExamples >> stringEqualsWithLoggingPatchAnswersAsWithoutLogging [
+	"The String>>#= that logs the comparisons answers what the String>>#= without logging answers, with and without strict comparison"
+
+	<gtExample>
+	<return: #CompiledMethod>
+	| aMethod |
+	aMethod := self stringEqualsWithLoggingMethod.
+	self assert: aMethod isInstalled not.
+	self assertStrictStringEquals: aMethod.
+	self assertNonStrictStringEquals: aMethod.
 	^ aMethod
 ]
 
