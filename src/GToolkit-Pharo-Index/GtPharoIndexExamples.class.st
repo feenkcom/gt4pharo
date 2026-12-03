@@ -549,6 +549,44 @@ GtPharoIndexExamples >> messageSendInsideBlock [
 	^ refs
 ]
 
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> methodRemovedWhileItsAdditionIsAnnouncedIsNotIndexed [
+	"A subscriber of `MethodAdded` can remove the method while the addition is still being announced (`LeDatabaseClassStorage>>#renameTo:method:` does it). The index then receives the addition of a method that is no longer in its class and must not index it. The selector is built at runtime, so that this method does not reference it."
+
+	<gtExample>
+	| index selector owner aClass packageName |
+	index := GtPharoIndex current.
+	selector := ('gtIndexExamples' , 'MethodVanishedWhileAdded'
+			, UUID new asString36) asSymbol.
+	owner := Object new.
+	packageName := 'GtIndexExamplesVanished' , UUID new asString36.
+	aClass := Object
+			subclass: ('GtIndexExamplesVanished' , UUID new asString36) asSymbol
+			instanceVariableNames: ''
+			classVariableNames: ''
+			package: packageName.
+	[ SystemAnnouncer uniqueInstance
+		when: MethodAdded
+		do: [ :anAnnouncement | 
+			anAnnouncement selector == selector
+				ifTrue: [ anAnnouncement method removeFromSystem ] ]
+		for: owner.
+	self
+		assert: (index selectorCache nodeFor: selector) isNil
+		description: 'The selector must not be indexed before the example'.
+	aClass compile: selector asString , ' ^ 1' classified: 'examples'.
+	self
+		assert: (aClass includesSelector: selector) not
+		description: 'The subscriber must have removed the method'.
+	self
+		assert: (index selectorCache nodeFor: selector) isNil
+		description: 'A method that is no longer in its class must not be indexed' ]
+		ensure: [ SystemAnnouncer uniqueInstance unsubscribe: owner.
+			aClass isObsolete ifFalse: [ aClass removeFromSystem ].
+			(PackageOrganizer default includesPackageNamed: packageName)
+				ifTrue: [ packageName asPackage removeFromSystem ] ]
+]
+
 { #category : #examples }
 GtPharoIndexExamples >> noImplementers [
 	<gtExample>

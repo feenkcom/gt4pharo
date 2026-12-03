@@ -66,12 +66,13 @@ GtPharoIndex >> addClassWordsFor: newClassName [
 
 { #category : #private }
 GtPharoIndex >> addMethodToCache: aMethod [
-	"Index the method. The caller holds the index lock."
+	"Index the method. The caller holds the index lock.
+	A method can be removed from its class while its addition is still being announced, for example by another subscriber that renames it. Then the removal reached the index first, so the method must not be indexed anymore."
 
 	| addedMethod node |
 	addedMethod := aMethod methodClass
 			compiledMethodAt: aMethod selector
-			ifAbsent: [ aMethod ].
+			ifAbsent: [ ^ self ].
 	node := selectorCache add: addedMethod selector weight: 1.
 	node weight = 1
 		ifTrue: [ self
