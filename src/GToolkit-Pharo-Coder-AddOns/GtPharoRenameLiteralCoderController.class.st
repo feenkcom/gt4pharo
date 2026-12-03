@@ -33,7 +33,7 @@ GtPharoRenameLiteralCoderController >> originalName [
 
 { #category : #accessing }
 GtPharoRenameLiteralCoderController >> otherRenameIntervals [
-	"Intervals of all other literals with the same value."
+	"Intervals of all other literals with the same value. A name can be written as a String or as a Symbol: compare by content"
 
 	| someIntervals |
 	someIntervals := OrderedCollection new.
@@ -41,7 +41,7 @@ GtPharoRenameLiteralCoderController >> otherRenameIntervals [
 		withAllNodesDo: [ :each | 
 			(each ~~ originalNode
 				and: [ each isErrorNode not
-						and: [ each isLiteral and: [ each literalValue = originalNode literalValue ] ] ])
+						and: [ each isLiteral and: [ each literalValue sameContentAs: originalNode literalValue ] ] ])
 				ifTrue: [ someIntervals add: (self intervalForNode: each) ] ].
 	^ someIntervals
 ]

@@ -226,6 +226,30 @@ GtPharoRenameLiteralCoderControllerExamples >> newInstalledPackageController [
 ]
 
 { #category : #examples }
+GtPharoRenameLiteralCoderControllerExamples >> otherIntervalsOfANameWrittenAsAStringAndAsASymbol [
+	"A package name written as a String and as a Symbol in the same method: renaming one renames the others"
+
+	<gtExample>
+	<return: #GtPharoRenamePackageCoderController>
+	| aSource anAst aNode aController |
+	aSource := 'baseline: spec
+	spec package: ''Example-Package''; package: ''Example-Other'' with: [ spec requires: #(#''Example-Package'' ''Example-Package'') ]'.
+	anAst := GtPharoParser parse: aSource.
+	anAst
+		allNodesDo: [ :each | 
+			(aNode isNil
+				and: [ each isLiteral and: [ each literalValue isString and: [ each literalValue sameContentAs: 'Example-Package' ] ] ])
+				ifTrue: [ aNode := each ] ].
+	aController := GtPharoRenamePackageCoderController new
+			originalNode: aNode;
+			yourself.
+	self
+		assert: (aController otherRenameIntervals collect: [ :each | aSource copyFrom: each first to: each last ]) asArray
+		equals: #('Example-Package' 'Example-Package').
+	^ aController
+]
+
+{ #category : #examples }
 GtPharoRenameLiteralCoderControllerExamples >> packageNode [
 	<gtExample>
 	<return: #GtPharoStringLiteralNode>
