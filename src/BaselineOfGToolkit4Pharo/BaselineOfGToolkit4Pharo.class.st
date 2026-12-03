@@ -40,7 +40,7 @@ BaselineOfGToolkit4Pharo >> baseline: spec [
 					'GToolkit-Pharo-Parser'
 					'GToolkit-Pharo-System'). ];
 			package: 'GToolkit-Pharo-Index' with: [ 
-				spec requires: #('GToolkitCompleter' 'GToolkit-Pharo-System') ];
+				spec requires: #('GToolkitCompleter' 'GToolkit-Pharo-System' Futures) ];
 			package: 'GToolkit-Pharo-System-DoneCalls' with: [
 				spec requires: #('GToolkit-Pharo-System' 'GToolkit-Pharo-Index') ];
 			package: 'GToolkit-Pharo-SearchFilters' with: [

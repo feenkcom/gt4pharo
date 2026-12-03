@@ -174,9 +174,12 @@ GtPharoDummyClass >> realClass: anObject [
 
 { #category : #removing }
 GtPharoDummyClass >> removeFromSystem [
-	realClass
-		ifNil: [ ^ self ].
-	
-	GtPharoCodeModifier current removeClass: realClass.
+	"An example can remove the class itself. A managed run then removes the dummy environment again:
+	removing the obsolete class once more would announce its removal twice."
+
+	realClass ifNil: [ ^ self ].
+
+	realClass isObsolete
+		ifFalse: [ GtPharoCodeModifier current removeClass: realClass ].
 	realClass := nil
 ]
