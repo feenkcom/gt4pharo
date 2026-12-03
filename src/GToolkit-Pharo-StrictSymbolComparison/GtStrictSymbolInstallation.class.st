@@ -89,8 +89,7 @@ GtStrictSymbolInstallation >> patchIcebergPackageNames [
 { #category : #'managing - steps' }
 GtStrictSymbolInstallation >> patchIcebergRepositories [
 	self patchIcebergPackageNames.
-	self patchIcebergWorkingCopyPackages.
-	self patchIcebergWorkingCopyProperties.
+	self patchIcebergWorkingCopyPackages
 ]
 
 { #category : #'managing - steps' }
@@ -102,17 +101,6 @@ GtStrictSymbolInstallation >> patchIcebergWorkingCopyPackages [
 				instVarNamed: #packages) associations collect: [ :assoc |
 				assoc key asSymbol -> assoc value]) 
 					as: GtStringContentDictionary)]
-]
-
-{ #category : #'managing - steps' }
-GtStrictSymbolInstallation >> patchIcebergWorkingCopyProperties [
-	IceRepository registry  do: [ :aRepository |
-		| project |
-		project := aRepository workingCopy project.
-		project isUnborn ifFalse:
-			[ project properties: (
-			aRepository workingCopy project properties 
-				as: GtStringContentDictionary) ] ]
 ]
 
 { #category : #refactoring }

@@ -61,6 +61,26 @@ GtStrictSymbolComparisonPatchExamples >> assertStrictStringEquals: aMethod [
 ]
 
 { #category : #examples }
+GtStrictSymbolComparisonPatchExamples >> clapCommandsAcceptStrictSymbolComparisonOption [
+	"GT command lines (ClapCommandSpec>>#addGtGlobalOptions) accept --strictSymbolComparison, which GtStrictSymbolComparisonFlag class>>#startUp: reads"
+
+	<gtExample>
+	<return: #ClapNamedMatch>
+	| aCommand aMatch |
+	aCommand := (ClapCommandSpec id: #gtStrictSymbolComparisonExample)
+			addGtGlobalOptions;
+			yourself.
+	aMatch := aCommand match: #('gtStrictSymbolComparisonExample' '--strictSymbolComparison').
+	self assert: aMatch context allValidations isSuccess.
+	self
+		assert: (aMatch
+				at: #strictSymbolComparison
+				ifPresent: [ true ]
+				ifAbsent: [ false ]).
+	^ aMatch
+]
+
+{ #category : #examples }
 GtStrictSymbolComparisonPatchExamples >> collectionIncludesSameContent [
 	"A String and a Symbol with the same characters are the same element for #includesSameContentAs:"
 
@@ -218,6 +238,22 @@ GtStrictSymbolComparisonPatchExamples >> sequenceableCollectionSameContent [
 	self assert: ((OrderedCollection with: 'a') sameContentAs: (OrderedCollection with: #a)).
 	self assert: (#(#a #b) sameContentAs: #(#b #a)) not.
 	self assert: (#(#a) sameContentAs: (OrderedCollection with: #a)) not.
+	^ self
+]
+
+{ #category : #examples }
+GtStrictSymbolComparisonPatchExamples >> strictComparisonFlagAtStartupNeedsTheInstallation [
+	"At startup the command line option sets the flag only in an image where strict comparison is installed"
+
+	<gtExample>
+	<return: #GtStrictSymbolComparisonPatchExamples>
+	self
+		assert: (GtStrictSymbolComparisonFlag
+				shouldUseStrictComparisonFor: #('GlamorousToolkit.image' 'st' 'script.st' '--strictSymbolComparison'))
+		equals: GtStrictSymbolComparisonFlag isStrictComparisonInstalled.
+	self
+		deny: (GtStrictSymbolComparisonFlag
+				shouldUseStrictComparisonFor: #('GlamorousToolkit.image' 'st' 'script.st')).
 	^ self
 ]
 

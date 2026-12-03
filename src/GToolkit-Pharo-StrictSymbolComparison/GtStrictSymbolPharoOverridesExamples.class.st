@@ -175,6 +175,26 @@ GtStrictSymbolPharoOverridesExamples >> fileTreeClassDefinitionWithoutTag [
 	^ definition
 ]
 
+{ #category : #'examples - Iceberg' }
+GtStrictSymbolPharoOverridesExamples >> pathOfAChangeFindsItsNodeInAnotherTree [
+	"A merge looks up each node of one change tree in the other by its path (IceTreeMerger>>#merge:into:, IceNode>>#resolve:ifPresent:ifAbsent:):
+	the path segments are Strings, the nodes of packages and classes have Symbol keys"
+
+	<gtExample>
+	<return: #IceNode>
+	| root packageNode classNode found |
+	root := IceNode value: nil.
+	packageNode := root addChild: (IcePackageDefinition named: #'Strict-Example-Package').
+	classNode := packageNode addChild: (IceClassDefinition named: #StrictExampleClass isMeta: false).
+	self assert: classNode path segments asArray equals: #('Strict-Example-Package' 'StrictExampleClass').
+	found := root
+			resolve: classNode path
+			ifPresent: [ :aValue | aValue ]
+			ifAbsent: [ nil ].
+	self assert: found identicalTo: classNode value.
+	^ classNode
+]
+
 { #category : #'examples - AST' }
 GtStrictSymbolPharoOverridesExamples >> primitiveErrorCodeIsDefinedByThePragma [
 	"The error code name of <primitive: ... error: name> is a String literal; whoDefines: passes Symbols"
