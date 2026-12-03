@@ -30,18 +30,13 @@ GtStrictSymbolInstallation >> enableStrictSymbolComparison [
 
 	self refactorSymbol.
 	self switchSymbolTables.
-	self initializeFfiCallout.
 	self registerStartup.
 	self installStringAndSymbolEquals.
+	self patchIcebergRepositories.
+	self clearMetacelloMemberMaps
 ]
 
-{ #category : #'managing - steps' }
-GtStrictSymbolInstallation >> initializeFfiCallout [
-
-	FFICallout initializeTypeAliases.
-]
-
-{ #category : #refactoring }
+{ #category : #managing }
 GtStrictSymbolInstallation >> installFromFile: aFileReference [
 
 	"self createExtensionPackage."
@@ -52,7 +47,6 @@ GtStrictSymbolInstallation >> installFromFile: aFileReference [
 	self refactorWeakSetReferences."
 	self refactorSymbol.
 	self switchSymbolTables.
-	self initializeFfiCallout.
 	self registerStartup.
 	"self replaceLepiterDatabase."
 	self installStringAndSymbolEquals.
@@ -60,10 +54,19 @@ GtStrictSymbolInstallation >> installFromFile: aFileReference [
 
 { #category : #refactoring }
 GtStrictSymbolInstallation >> installStringAndSymbolEquals [
-	"Install String>>#= and Symbol>>#= that log the comparisons (GtStrictSymbolEqualityArgumentSignal)
-	and that do not consider a String and a Symbol equal when Symbol strictComparison is true"
+	"Install String>>#= and Symbol>>#= that do not consider a String and a Symbol equal when Symbol strictComparison is true.
+	To also log the comparisons, use #installStringAndSymbolEqualsWithLogging"
 
 	String compile: self stringEqualsSource classified: 'gt-stringsymbol-patch'.
+	Symbol compile: self symbolEqualsSource classified: 'gt-stringsymbol-patch'
+]
+
+{ #category : #refactoring }
+GtStrictSymbolInstallation >> installStringAndSymbolEqualsWithLogging [
+	"Install String>>#= and Symbol>>#= as #installStringAndSymbolEquals does, with a String>>#= that also logs
+	every comparison (GtStrictSymbolEqualityArgumentSignal), for investigations"
+
+	String compile: self stringEqualsWithLoggingSource classified: 'gt-stringsymbol-patch'.
 	Symbol compile: self symbolEqualsSource classified: 'gt-stringsymbol-patch'
 ]
 
@@ -86,8 +89,7 @@ GtStrictSymbolInstallation >> patchIcebergPackageNames [
 { #category : #'managing - steps' }
 GtStrictSymbolInstallation >> patchIcebergRepositories [
 	self patchIcebergPackageNames.
-	self patchIcebergWorkingCopyPackages.
-	self patchIcebergWorkingCopyProperties.
+	self patchIcebergWorkingCopyPackages
 ]
 
 { #category : #'managing - steps' }
@@ -99,17 +101,6 @@ GtStrictSymbolInstallation >> patchIcebergWorkingCopyPackages [
 				instVarNamed: #packages) associations collect: [ :assoc |
 				assoc key asSymbol -> assoc value]) 
 					as: GtStringContentDictionary)]
-]
-
-{ #category : #'managing - steps' }
-GtStrictSymbolInstallation >> patchIcebergWorkingCopyProperties [
-	IceRepository registry  do: [ :aRepository |
-		| project |
-		project := aRepository workingCopy project.
-		project isUnborn ifFalse:
-			[ project properties: (
-			aRepository workingCopy project properties 
-				as: GtStringContentDictionary) ] ]
 ]
 
 { #category : #refactoring }
@@ -125,26 +116,6 @@ GtStrictSymbolInstallation >> refactorDictionaryReferences [
 GtStrictSymbolInstallation >> refactorEqualityCalls [
 
 	statsSummary refactorAll
-]
-
-{ #category : #refactoring }
-GtStrictSymbolInstallation >> refactorOCAbstractMethodScope [
-
-	(OCAbstractMethodScope hasSlotNamed: #tempVectorName) ifFalse:
-		[ OCAbstractMethodScope addSlot: #tempVectorName ].
-	OCAbstractMethodScope 
-		compile: 'id: int
-	<gtPharoPatch: #StrictComparison>
-	id := int.
-	tempVectorName := (''0vector'', id asString) asSymbol.'
-		classified: 'accessing'.
-	OCAbstractMethodScope 
-		compile: 'tempVectorName
-	<gtPharoPatch: #StrictComparison>
-	"the name of the tempVector is not a valid name of a temp variable
-	 This way we avoid name clashes "
-	^ tempVectorName ifNil: [ tempVectorName := (''0vector'', id asString) asSymbol ]'
-		classified: 'temp vars - vector'
 ]
 
 { #category : #refactoring }
@@ -208,13 +179,36 @@ GtStrictSymbolInstallation >> replaceLepiterDatabase [
 { #category : #refactoring }
 GtStrictSymbolInstallation >> stringEqualsSource [
 	"The source of the String>>#= installed by #installStringAndSymbolEquals: the Pharo 13 method,
-	plus the comparison logging and the strict comparison check"
+	plus the strict comparison check. Without logging: see #stringEqualsWithLoggingSource"
 
 	<return: #String>
 	^ '= aString
 	"Answer whether the receiver sorts equally as aString.
 	The collation order is simple ascii (with case differences).
 	Installed by GtStrictSymbolInstallation>>#installStringAndSymbolEquals:
+	when Symbol strictComparison is true, a Symbol is not equal to a String."
+
+	" ''abc'' = ''def'' >>> false"
+
+	" ''abc'' = ''abc'' >>> true"
+
+	" ''def'' = ''abc'' >>> false"
+
+	(aString isSymbol and: [ Symbol strictComparison ]) ifTrue: [ ^ false ].
+	(aString isString and: [ self size = aString size ]) ifFalse: [ ^ false ].
+	^ (self compare: self with: aString) = 0'
+]
+
+{ #category : #refactoring }
+GtStrictSymbolInstallation >> stringEqualsWithLoggingSource [
+	"The source of the String>>#= installed by #installStringAndSymbolEqualsWithLogging: the String>>#= of
+	#stringEqualsSource that also logs every comparison (GtStrictSymbolEqualityArgumentSignal), for investigations"
+
+	<return: #String>
+	^ '= aString
+	"Answer whether the receiver sorts equally as aString.
+	The collation order is simple ascii (with case differences).
+	Installed by GtStrictSymbolInstallation>>#installStringAndSymbolEqualsWithLogging: logs the comparison;
 	when Symbol strictComparison is true, a Symbol is not equal to a String."
 
 	" ''abc'' = ''def'' >>> false"

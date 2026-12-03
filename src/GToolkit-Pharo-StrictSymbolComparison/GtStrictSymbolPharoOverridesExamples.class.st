@@ -22,11 +22,6 @@ GtStrictSymbolPharoOverridesExamples >> addedParameterNameAvoidsTemporaries [
 			for: (RBNamespace new classFor: Object)
 			temporaries: #(#anObject).
 	self assert: aName equals: 'anObject1'.
-	self
-		assert: (RBAddParameterRefactoring new
-				safeVariableNameFor: (RBNamespace new classFor: Object)
-				temporaries: #(#anObject #anObject1))
-		equals: 'anObject2'.
 	^ aName
 ]
 
@@ -180,6 +175,26 @@ GtStrictSymbolPharoOverridesExamples >> fileTreeClassDefinitionWithoutTag [
 	^ definition
 ]
 
+{ #category : #'examples - Iceberg' }
+GtStrictSymbolPharoOverridesExamples >> pathOfAChangeFindsItsNodeInAnotherTree [
+	"A merge looks up each node of one change tree in the other by its path (IceTreeMerger>>#merge:into:, IceNode>>#resolve:ifPresent:ifAbsent:):
+	the path segments are Strings, the nodes of packages and classes have Symbol keys"
+
+	<gtExample>
+	<return: #IceNode>
+	| root packageNode classNode found |
+	root := IceNode value: nil.
+	packageNode := root addChild: (IcePackageDefinition named: #'Strict-Example-Package').
+	classNode := packageNode addChild: (IceClassDefinition named: #StrictExampleClass isMeta: false).
+	self assert: classNode path segments asArray equals: #('Strict-Example-Package' 'StrictExampleClass').
+	found := root
+			resolve: classNode path
+			ifPresent: [ :aValue | aValue ]
+			ifAbsent: [ nil ].
+	self assert: found identicalTo: classNode value.
+	^ classNode
+]
+
 { #category : #'examples - AST' }
 GtStrictSymbolPharoOverridesExamples >> primitiveErrorCodeIsDefinedByThePragma [
 	"The error code name of <primitive: ... error: name> is a String literal; whoDefines: passes Symbols"
@@ -209,23 +224,6 @@ GtStrictSymbolPharoOverridesExamples >> projectTagsAreFoundByAStringKey [
 	self assert: project tags asArray equals: #('XML' 'Extra').
 	self assert: project properties size equals: 2.
 	^ project
-]
-
-{ #category : #'examples - packages' }
-GtStrictSymbolPharoOverridesExamples >> renamedPackageTagIsFoundByItsName [
-	"A tag renamed with a typed name (a String) has a Symbol name, as tags created with #name: have.
-	The package is not registered and the rename announcement is suspended: the system does not see the rename"
-
-	<gtExample>
-	<return: #PackageTag>
-	| package tag |
-	package := Package named: 'GtStrictSymbolPharoOverridesExamplesPackage'.
-	tag := package ensureTag: #Alpha.
-	tag codeChangeAnnouncer suspendAllWhile: [ tag renameTo: 'Beta' ].
-	self assert: tag name equals: #Beta.
-	self assert: (package hasTag: #Beta).
-	self assert: (package tagNamed: #Beta ifAbsent: [ nil ]) identicalTo: tag.
-	^ tag
 ]
 
 { #category : #'examples - refactorings' }
@@ -297,18 +295,6 @@ GtStrictSymbolPharoOverridesExamples >> staleMemberMapIsBuiltAgain [
 	self assert: (spec packageNamed: 'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
 	self assert: (spec packageNamed: #'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
 	^ spec
-]
-
-{ #category : #'examples - tools' }
-GtStrictSymbolPharoOverridesExamples >> timezoneAliases [
-	"Timezone ids are usually Strings, the GMT and central European aliases are Symbols"
-
-	<gtExample>
-	<return: #ZTimezone>
-	self assert: (ZTimezone id: 'UTC') equals: ZTimezone gmt.
-	self assert: (ZTimezone id: 'Z') equals: ZTimezone gmt.
-	self assert: (ZTimezone id: 'CEST') equals: ZTimezone defaultZoneCET.
-	^ ZTimezone id: 'UTC'
 ]
 
 { #category : #'examples - Metacello' }

@@ -172,6 +172,68 @@ GtPharoNoIndexExamples >> classNameTree [
 		noIndex}
 ]
 
+{ #category : #private }
+GtPharoNoIndexExamples >> describeImplementersDifferenceIndexOnly: indexOnly noIndexOnly: noIndexOnly noIndex: noIndex [
+	"Answer the evidence of an implementers difference: the live index is queried again (same as Index only means a stale index, empty means a race) and a fresh index is computed from the system (a fresh index that agrees with NoIndex means the live index lost updates). The details of the first selectors show the index node and the real implementers."
+
+	^ String
+		streamContents: [ :aStream | 
+			| liveIndex liveAgain freshIndex freshImplementers freshNoIndexOnly selectors |
+			liveIndex := GtPharoIndex current.
+			liveAgain := OrderedCollection new.
+			liveIndex implementersDo: [ :e | liveAgain add: e ].
+			aStream
+				nextPutAll: 'Index2 count: ';
+				nextPutAll: liveAgain size printString;
+				nextPutAll: '; Index2 NoIndex only: ';
+				nextPutAll: ((GtStringContentSet withAll: noIndex) difference: liveAgain) printString.
+			freshIndex := [ GtPharoIndex new
+					computeIndex;
+					yourself ]
+					on: Error
+					do: [ :anError | 
+						aStream
+							nextPutAll: '; Fresh index failed: ';
+							nextPutAll: anError messageText printString.
+						nil ].
+			freshIndex
+				ifNotNil: [ freshImplementers := OrderedCollection new.
+					freshIndex implementersDo: [ :e | freshImplementers add: e ].
+					freshNoIndexOnly := (GtStringContentSet withAll: noIndex)
+							difference: freshImplementers.
+					aStream
+						nextPutAll: '; Fresh count: ';
+						nextPutAll: freshImplementers size printString;
+						nextPutAll: '; Fresh NoIndex only (empty means the live index lost updates): ';
+						nextPutAll: freshNoIndexOnly printString ].
+			selectors := (noIndexOnly asOrderedCollection , indexOnly asOrderedCollection)
+					asArray first: (10 min: noIndexOnly size + indexOnly size).
+			selectors
+				do: [ :aSelector | 
+					aStream
+						nextPutAll: '; ';
+						nextPutAll: aSelector printString;
+						nextPutAll: ' live: ';
+						nextPutAll: (self describeIndexNodeOf: aSelector in: liveIndex);
+						nextPutAll: ' fresh: ';
+						nextPutAll: (freshIndex
+								ifNil: [ 'n/a' ]
+								ifNotNil: [ :anIndex | self describeIndexNodeOf: aSelector in: anIndex ]);
+						nextPutAll: ' implemented in: ';
+						nextPutAll: ((SystemNavigation default allImplementorsOf: aSelector)
+								collect: [ :each | each methodClass name ]) asArray printString ] ]
+]
+
+{ #category : #private }
+GtPharoNoIndexExamples >> describeIndexNodeOf: aSelector in: anIndex [
+	^ (anIndex selectorCache nodeFor: aSelector)
+		ifNil: [ 'no node' ]
+		ifNotNil: [ :aNode | 
+			'weight ' , aNode weight printString , ' implementers '
+				, (aNode implementersCollection collect: [ :each | each methodClass name ])
+						asArray printString ]
+]
+
 { #category : #examples }
 GtPharoNoIndexExamples >> globalCache [
 	<gtExample>
@@ -291,7 +353,11 @@ GtPharoNoIndexExamples >> implementersDo [
 				and: [ noIndexOnly isEmpty and: [ index size = noIndex size ] ])
 		description: [ 'Index count: ' , index size printString , '; NoIndex count: '
 				, noIndex size printString , '; Index only: ' , indexOnly printString
-				, '; NoIndex only: ' , noIndexOnly printString ].
+				, '; NoIndex only: ' , noIndexOnly printString , '; '
+				, (self
+						describeImplementersDifferenceIndexOnly: indexOnly
+						noIndexOnly: noIndexOnly
+						noIndex: noIndex) ].
 	^ {index.
 		noIndex}
 ]
@@ -326,6 +392,22 @@ GtPharoNoIndexExamples >> implementersOfTraitMethods [
 		equals: 0.
 	^ {index.
 		noIndex}
+]
+
+{ #category : #examples }
+GtPharoNoIndexExamples >> indexNodeDescription [
+	<gtExample>
+	| index description anUnknownSelector |
+	index := GtPharoIndex current.
+	description := self describeIndexNodeOf: #printOn: in: index.
+	self assert: (description beginsWith: 'weight ').
+	self assert: (description includesSubstring: ' implementers #(').
+	self assert: (description includesSubstring: #Object asString).	"The selector is built at runtime, so no method of the image sends it"
+	anUnknownSelector := ('noIndexExample' , 'UnknownSelector') asSymbol.
+	self
+		assert: (self describeIndexNodeOf: anUnknownSelector in: index)
+		equals: 'no node'.
+	^ description
 ]
 
 { #category : #examples }
