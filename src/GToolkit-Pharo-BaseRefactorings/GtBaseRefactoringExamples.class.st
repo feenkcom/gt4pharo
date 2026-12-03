@@ -281,10 +281,10 @@ GtBaseRefactoringExamples >> renameProtocolGivenAsAString [
 	<gtExample>
 	<return: #GtRBRenameProtocolRefactoring>
 	| aProtocolName refactoring |
-	aProtocolName := (self class >> #failRenameProtocol) protocolName asString.
+	aProtocolName := (GtBaseRefactoringExamples >> #failRenameProtocol) protocolName asString.
 	refactoring := GtRBRenameProtocolRefactoring
 			renameProtocol: aProtocolName
-			in: self class
+			in: GtBaseRefactoringExamples
 			to: 'renamed examples'.
 	refactoring generateChanges.
 	self assert: refactoring changes changes notEmpty.
