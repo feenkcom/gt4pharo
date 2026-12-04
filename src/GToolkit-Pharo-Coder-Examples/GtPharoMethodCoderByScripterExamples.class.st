@@ -1125,59 +1125,66 @@ GtPharoMethodCoderByScripterExamples >> checkHasTwoReorderAttributes: aScripter 
 ]
 
 { #category : #'examples - rename method' }
-GtPharoMethodCoderByScripterExamples >> checkHighlighted: anInteger includeKeyword: aBoolean in: scripter [
-	scripter
-		doStep: [ :s | 
-			s
-				label: 'Check attributes';
-				block: [ :each | 
-					| ast text found |
-					text := each editor text.
-					ast := GtPharoParser parse: text asString.
-					found := false.
-					text
-						findAttributesSuchThat: [ :attr | 
-							attr class = BlTextHighlightAttribute
-								and: [ attr paint = GtSmalltalkSourceCoder nodeHighlightColor ] ]
-						indicesDo: [ :start :end :attr | 
-							| interval |
-							interval := ((aBoolean
-									ifTrue: [ ast pattern selectorParts ]
-									ifFalse: [ ast pattern arguments ]) at: anInteger) startPosition
-									to: (ast pattern arguments at: anInteger) stopPosition.
-							self assert: (interval includes: start).
-							self assert: (interval includes: end).
-							found := true ].
-					self assert: (found or: [ anInteger isNil ]) ];
+GtPharoMethodCoderByScripterExamples >> checkHighlighted: aParameterIndex includeKeyword: includeKeyword in: aScripter [
+	| checkBorderAt focusedEditorIndex |
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Check highlighted source text';
+				block: [ :anEditor | 
+					| aText aPattern hasHighlight |
+					aText := anEditor editor text.
+					aPattern := (GtPharoParser parse: aText asString) pattern.
+					hasHighlight := false.
+					aText
+						findAttributesSuchThat: [ :anAttribute | 
+							anAttribute class = BlTextHighlightAttribute
+								and: [ anAttribute paint = GtSmalltalkSourceCoder nodeHighlightColor ] ]
+						indicesDo: [ :start :end :anAttribute | 
+							| anArgument aFirstNode aHighlightRange |
+							anArgument := aPattern arguments at: aParameterIndex.
+							aFirstNode := includeKeyword
+									ifTrue: [ aPattern selectorParts at: aParameterIndex ]
+									ifFalse: [ anArgument ].
+							aHighlightRange := aFirstNode startPosition to: anArgument stopPosition.
+							self assert: (aHighlightRange includes: start).
+							self assert: (aHighlightRange includes: end).
+							hasHighlight := true ].
+					self assert: (hasHighlight or: [ aParameterIndex isNil ]) ];
 				id: GtSourceCoderEditorId ].
-	aBoolean ifFalse: [ ^ self ].
-	1
-		to: 3
-		do: [ :i | 
-			scripter
-				checkStep: [ :s | 
-					s
-						label: 'Check editor border - ' , i printString;
-						on: GtRenameEditor index: i;
-						value: [ :each | each border paint color ]
-							equals: [ :each | 
-								i = anInteger
-									ifTrue: [ BrGlamorousColors textHighlightColor ]
-									ifFalse: [ i = 1
-											ifTrue: [ each theme editor focusedBorderColor ]
-											ifFalse: [ BrGlamorousColors editorBorderColor ] ] ] ].
-			scripter
-				checkStep: [ :s | 
-					s
-						label: 'Check editor border - ' , i printString;
-						on: GtRenameEditor index: i;
-						value: [ :each | each border paint color ]
-							equals: [ :each | 
-								i = anInteger
-									ifTrue: [ BrGlamorousColors textHighlightColor ]
-									ifFalse: [ i = 1
-											ifTrue: [ each theme editor focusedBorderColor ]
-											ifFalse: [ BrGlamorousColors editorBorderColor ] ] ] ] ]
+
+	includeKeyword ifFalse: [ ^ self ].
+	checkBorderAt := [ :anEditorIndex :aLabel :anExpectedColorBlock | 
+		aScripter
+			checkStep: [ :aStep | 
+				aStep
+					label: aLabel , ' - ' , anEditorIndex printString;
+					on: GtRenameEditor index: anEditorIndex;
+					value: [ :anEditor | anEditor border paint color blocResolveColorForTheme: anEditor theme ]
+						equals: [ :anEditor | 
+							| aTheme |
+							aTheme := anEditor theme.
+							(anExpectedColorBlock cull: aTheme) blocResolveColorForTheme: aTheme ] ] ].
+
+	aParameterIndex
+		ifNotNil: [ checkBorderAt
+				value: aParameterIndex
+				value: 'Check highlighted rename editor border'
+				value: [ BrGlamorousColors textHighlightColor ] ].	"The tab cycle in renameMethodPattern leaves the first editor focused."
+	focusedEditorIndex := 1.
+	focusedEditorIndex = aParameterIndex
+		ifFalse: [ checkBorderAt
+				value: focusedEditorIndex
+				value: 'Check focused rename editor border'
+				value: [ :aTheme | aTheme button pressedBorderColor ] ].
+
+	((1 to: 3)
+		reject: [ :anEditorIndex | anEditorIndex = focusedEditorIndex or: [ anEditorIndex = aParameterIndex ] ])
+		do: [ :anEditorIndex | 
+			checkBorderAt
+				value: anEditorIndex
+				value: 'Check unfocused rename editor border'
+				value: [ BrGlamorousColors editorBorderColor ] ]
 ]
 
 { #category : #'examples - extract method' }
