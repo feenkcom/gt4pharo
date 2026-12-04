@@ -2,7 +2,7 @@ Extension { #name : #GtPharoMethodTestCaseFailureState }
 
 { #category : #'*GToolkit-Pharo-TestSuite-UI' }
 GtPharoMethodTestCaseFailureState class >> color [
-	^ BrGlamorousColors failureBackgroundColor
+	^BlTheme default status failureBorderColor
 ]
 
 { #category : #'*GToolkit-Pharo-TestSuite-UI' }

@@ -9,3 +9,8 @@ GtPharoMethodExecutingState class >> border [
 GtPharoMethodExecutingState class >> color [
 	^ Color transparent
 ]
+
+{ #category : #'*GToolkit-Pharo-TestSuite-UI' }
+GtPharoMethodExecutingState class >> textColor [
+	^BlTheme default label defaultTextForeground
+]

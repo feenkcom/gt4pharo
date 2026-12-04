@@ -25,3 +25,8 @@ GtPharoMethodTestCaseState class >> color [
 GtPharoMethodTestCaseState class >> geometry [
 	^ BlRectangleGeometry new
 ]
+
+{ #category : #'*GToolkit-Pharo-TestSuite-UI' }
+GtPharoMethodTestCaseState class >> textColor [
+	^BlTheme default status notificationBadgeForeground
+]
