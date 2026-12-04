@@ -524,7 +524,7 @@ GtPharoIndexExamples >> indexStateOf: aSelector [
 
 	| aNode |
 	aNode := GtPharoIndex current selectorCache nodeFor: aSelector.
-	^ {aNode ifNil: [ 0 ] ifNotNil: #weight.
+	^ {aNode ifNil: [ 0 ] ifNotNil: [ :v | v weight ].
 		aNode ifNil: [ 0 ] ifNotNil: [ aNode implementersCollection size ].
 		(SystemNavigation default allImplementorsOf: aSelector) size}
 ]
@@ -755,7 +755,7 @@ GtPharoIndexExamples >> recompilingSilentlyCompiledMethodKeepsSendsBalancedInInd
 	aSentSelector := ('gtIndexRecompiled' , 'SentSelector') asSymbol.
 	aWeightOf := [ (GtPharoIndex current selectorCache nodeFor: aSentSelector)
 			ifNil: [ 0 ]
-			ifNotNil: #weight ].
+			ifNotNil: [ :v | v weight ] ].
 	[ aKeeper := self temporaryClassNamed: aKeeperName in: aPackageName.
 	aKeeper
 		compile: 'keep
@@ -889,7 +889,7 @@ GtPharoIndexExamples >> removingClassTwiceKeepsSendsBalancedInIndex [
 	aSentSelector := ('gtIndexTwiceRemoved' , 'SentSelector') asSymbol.
 	aWeightOf := [ (GtPharoIndex current selectorCache nodeFor: aSentSelector)
 			ifNil: [ 0 ]
-			ifNotNil: #weight ].
+			ifNotNil: [ :v | v weight ] ].
 	[ aKeeper := self temporaryClassNamed: aKeeperName in: aPackageName.
 	aKeeper
 		compile: 'keep

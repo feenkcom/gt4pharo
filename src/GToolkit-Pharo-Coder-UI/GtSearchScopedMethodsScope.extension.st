@@ -3,7 +3,7 @@ Extension { #name : #GtSearchScopedMethodsScope }
 { #category : #'*GToolkit-Pharo-Coder-UI' }
 GtSearchScopedMethodsScope >> asFilterModelItem [
 	^ GtFilterModelPluggableItem new
-		icon: #icon;
+		icon: [ :aScope | aScope icon ];
 		object: self
 ]
 
