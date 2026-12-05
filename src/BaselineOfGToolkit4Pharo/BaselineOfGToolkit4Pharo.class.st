@@ -10,22 +10,22 @@ BaselineOfGToolkit4Pharo >> baseline: spec [
 	spec for: #'common' do: [
 		spec
 			baseline: 'Futures' with: [
-				spec repository: 'github://feenkcom/pharo-futures:v0.6.172/src' ].
+				spec repository: 'github://feenkcom/pharo-futures:v0.6.173/src' ].
 		spec
 			baseline: 'GToolkitFileUtility' with: [
-				spec repository: 'github://feenkcom/gtoolkit-utility:v0.9.79/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-utility:v0.9.80/src' ].
 		spec
 			baseline: 'GToolkitExamplesEngine' with: [
-				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.156/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.157/src' ].
 		spec
 			baseline: 'GToolkitCoder' with: [
-				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.304/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.305/src' ].
 		spec
 			baseline: 'GToolkitCompleter' with: [
-				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.210/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.211/src' ].
 		spec
 			baseline: 'GToolkit4Magritte' with: [
-				spec repository: 'github://feenkcom/gt4magritte:v0.7.213/src' ].
+				spec repository: 'github://feenkcom/gt4magritte:v0.7.214/src' ].
 		spec
 			baseline: 'SmaCCRuntime' with: [
 				spec repository: 'github://j-brant/SmaCC:938a566719bbd53ab314a1d973b9f7fb1931fd9c/src' ].
@@ -37,7 +37,7 @@ BaselineOfGToolkit4Pharo >> baseline: spec [
 		spec package: 'GToolkit-Pharo-Parser-Examples' with: [
 			spec requires: #(#'GToolkit-Pharo-Parser') ].
 		spec package: 'GToolkit-Pharo-Index' with: [
-			spec requires: #(#GToolkitCompleter #'GToolkit-Pharo-System') ].
+			spec requires: #(#GToolkitCompleter #'GToolkit-Pharo-System' #Futures) ].
 		spec package: 'GToolkit-Pharo-System-DoneCalls' with: [
 			spec requires: #(#'GToolkit-Pharo-System' #'GToolkit-Pharo-Index') ].
 		spec package: 'GToolkit-Pharo-SearchFilters' with: [
