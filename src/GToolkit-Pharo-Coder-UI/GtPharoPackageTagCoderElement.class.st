@@ -39,9 +39,7 @@ GtPharoPackageTagCoderElement >> buildPackageTagLabel [
 	tagNameEditor := BrEditableLabel new
 			aptitude: (BrGlamorousEditableLabelAptitude new
 					defaultBackground: Color transparent;
-					glamorousCodeFont;
-					bold;
-					fontSize: 18);
+					defaultFont: self theme header titleFont);
 			inputFilter: BrTextEditorAlphaNumericInputFilter new;
 			text: packageTagCoder packageTag name;
 			margin: (BlInsets all: 0).

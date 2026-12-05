@@ -275,6 +275,23 @@ GtBaseRefactoringExamples >> removeTraitGivenByTypedName [
 ]
 
 { #category : #examples }
+GtBaseRefactoringExamples >> renameProtocolGivenAsAString [
+	"The old protocol name can be given as a String: it finds the protocol and its methods (the changes are only generated)"
+
+	<gtExample>
+	<return: #GtRBRenameProtocolRefactoring>
+	| aProtocolName refactoring |
+	aProtocolName := (GtBaseRefactoringExamples >> #failRenameProtocol) protocolName asString.
+	refactoring := GtRBRenameProtocolRefactoring
+			renameProtocol: aProtocolName
+			in: GtBaseRefactoringExamples
+			to: 'renamed examples'.
+	refactoring generateChanges.
+	self assert: refactoring changes changes notEmpty.
+	^ refactoring
+]
+
+{ #category : #examples }
 GtBaseRefactoringExamples >> repackageClassAtExplicitPackageRoot [
 	<gtExample>
 	| model refactoring destination class |

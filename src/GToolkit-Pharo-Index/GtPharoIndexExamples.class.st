@@ -445,6 +445,43 @@ GtPharoIndexExamples >> classVarShadowsClass [
 	^ node
 ]
 
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> dummyEnvironmentOneClassIsBalancedInIndex [
+	<gtExample>
+	^ self dummyEnvironmentWithPackages: 1 classes: 1
+]
+
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> dummyEnvironmentTwoClassesIsBalancedInIndex [
+	<gtExample>
+	^ self dummyEnvironmentWithPackages: 2 classes: 2
+]
+
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> dummyEnvironmentWithPackages: aPackageCount classes: aClassCount [
+	"Create and remove a dummy environment and check that the index state of its selectors is the same as before"
+
+	| aBefore anEnvironment anAfterCreate anAfterRemove aSelectors |
+	aSelectors := #(#method1: #method2: #method1 #method2).
+	aBefore := aSelectors collect: [ :each | self indexStateOf: each ].
+	anEnvironment := GtPharoDummyEnvironment
+			withPackages: aPackageCount
+			classes: aClassCount.
+	[ anAfterCreate := aSelectors collect: [ :each | self indexStateOf: each ].
+	1
+		to: aSelectors size
+		do: [ :i | 
+			| before after |
+			before := aBefore at: i.
+			after := anAfterCreate at: i.
+			self assert: after second - before second equals: after third - before third.
+			self assert: after first - before first >= (after second - before second) ] ]
+		ensure: [ anEnvironment removeFromSystem ].
+	anAfterRemove := aSelectors collect: [ :each | self indexStateOf: each ].
+	self assert: anAfterRemove equals: aBefore.
+	^ anAfterRemove
+]
+
 { #category : #private }
 GtPharoIndexExamples >> dummyMethod [
 	^ self printString
@@ -481,6 +518,17 @@ GtPharoIndexExamples >> implementer [
 	^ impls
 ]
 
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> indexStateOf: aSelector [
+	"Answer the index node weight, the number of indexed implementers and the number of implementers found in the image"
+
+	| aNode |
+	aNode := GtPharoIndex current selectorCache nodeFor: aSelector.
+	^ {aNode ifNil: [ 0 ] ifNotNil: [ :v | v weight ].
+		aNode ifNil: [ 0 ] ifNotNil: [ aNode implementersCollection size ].
+		(SystemNavigation default allImplementorsOf: aSelector) size}
+]
+
 { #category : #accessing }
 GtPharoIndexExamples >> lowercaseWordSearch [
 	<gtExample>
@@ -499,6 +547,44 @@ GtPharoIndexExamples >> messageSendInsideBlock [
 	refs := GtPharoIndex current sendersOf: ('print' , 'String') asSymbol.
 	self assert: (refs includes: thisContext method).
 	^ refs
+]
+
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> methodRemovedWhileItsAdditionIsAnnouncedIsNotIndexed [
+	"A subscriber of `MethodAdded` can remove the method while the addition is still being announced (`LeDatabaseClassStorage>>#renameTo:method:` does it). The index then receives the addition of a method that is no longer in its class and must not index it. The selector is built at runtime, so that this method does not reference it."
+
+	<gtExample>
+	| index selector owner aClass packageName |
+	index := GtPharoIndex current.
+	selector := ('gtIndexExamples' , 'MethodVanishedWhileAdded'
+			, UUID new asString36) asSymbol.
+	owner := Object new.
+	packageName := 'GtIndexExamplesVanished' , UUID new asString36.
+	aClass := Object
+			subclass: ('GtIndexExamplesVanished' , UUID new asString36) asSymbol
+			instanceVariableNames: ''
+			classVariableNames: ''
+			package: packageName.
+	[ SystemAnnouncer uniqueInstance
+		when: MethodAdded
+		do: [ :anAnnouncement | 
+			anAnnouncement selector == selector
+				ifTrue: [ anAnnouncement method removeFromSystem ] ]
+		for: owner.
+	self
+		assert: (index selectorCache nodeFor: selector) isNil
+		description: 'The selector must not be indexed before the example'.
+	aClass compile: selector asString , ' ^ 1' classified: 'examples'.
+	self
+		assert: (aClass includesSelector: selector) not
+		description: 'The subscriber must have removed the method'.
+	self
+		assert: (index selectorCache nodeFor: selector) isNil
+		description: 'A method that is no longer in its class must not be indexed' ]
+		ensure: [ SystemAnnouncer uniqueInstance unsubscribe: owner.
+			aClass isObsolete ifFalse: [ aClass removeFromSystem ].
+			(PackageOrganizer default includesPackageNamed: packageName)
+				ifTrue: [ packageName asPackage removeFromSystem ] ]
 ]
 
 { #category : #examples }
@@ -628,6 +714,74 @@ GtPharoIndexExamples >> recompileMethodUpdatesIndex [
 	self assert: GtPharoIndex current selectorCache notInstalledMethods isEmpty
 ]
 
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> recompiledAndRemovedDummyMethodsAreBalancedInIndex [
+	<gtExample>
+	| aSelectors aBefore anEnvironment aClasses aRecompiled aRemoved |
+	aSelectors := #(#method1: #method2:).
+	aBefore := aSelectors collect: [ :each | self indexStateOf: each ].
+	anEnvironment := GtPharoDummyEnvironment withPackages: 2 classes: 2.
+	[ aClasses := anEnvironment dummyPackages
+			flatCollect: [ :each | each dummyClasses collect: #realClass ].
+	aClasses do: [ :each | each compile: 'method2: a ^ a yourself' ].
+	aRecompiled := aSelectors collect: [ :each | self indexStateOf: each ].
+	aRecompiled
+		do: [ :aState | 
+			self assert: aState second equals: aState third.
+			self assert: aState first >= aState second ].
+	aClasses
+		do: [ :each | 
+			each removeSelector: #method2:.
+			each compile: 'method2: a ^ a' ].
+	aRemoved := aSelectors collect: [ :each | self indexStateOf: each ].
+	aRemoved do: [ :aState | self assert: aState second equals: aState third ] ]
+		ensure: [ anEnvironment removeFromSystem ].
+	self
+		assert: (aSelectors collect: [ :each | self indexStateOf: each ])
+		equals: aBefore.
+	^ aBefore
+]
+
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> recompilingSilentlyCompiledMethodKeepsSendsBalancedInIndex [
+	"A silently compiled method is not indexed: recompiling it must not remove the sends it never added.
+	Another class sends the selector too, otherwise the weight would stop at zero."
+
+	<gtExample>
+	| aSilentName aKeeperName aPackageName aSentSelector aWeightOf aSilent aKeeper |
+	aSilentName := ('GtIndexRecompiled' , 'Silent') asSymbol.
+	aKeeperName := ('GtIndexRecompiled' , 'Keeper') asSymbol.
+	aPackageName := 'GtIndexRecompiled' , 'Package'.
+	aSentSelector := ('gtIndexRecompiled' , 'SentSelector') asSymbol.
+	aWeightOf := [ (GtPharoIndex current selectorCache nodeFor: aSentSelector)
+			ifNil: [ 0 ]
+			ifNotNil: [ :v | v weight ] ].
+	[ aKeeper := self temporaryClassNamed: aKeeperName in: aPackageName.
+	aKeeper
+		compile: 'keep
+
+	^ self ' , aSentSelector.
+	self assert: aWeightOf value equals: 1.
+	aSilent := self temporaryClassNamed: aSilentName in: aPackageName.
+	aSilent
+		compileSilently: 'probe
+
+	^ self ' , aSentSelector
+		classified: 'examples'.
+	self assert: aWeightOf value equals: 1.
+	aSilent
+		compile: 'probe
+
+	^ self ' , aSentSelector.
+	self assert: aWeightOf value equals: 2.
+	GtPharoCodeModifier current removeClass: aSilent.
+	self assert: aWeightOf value equals: 1 ]
+		ensure: [ self removeTemporaryClassNamed: aSilentName inPackage: aPackageName.
+			self removeTemporaryClassNamed: aKeeperName inPackage: aPackageName ].
+	self assert: aWeightOf value equals: 0.
+	^ aSentSelector
+]
+
 { #category : #examples }
 GtPharoIndexExamples >> referenceInLiteralArray [
 	<gtExample>
@@ -696,6 +850,84 @@ GtPharoIndexExamples >> removedClassIsDroppedFromGlobalCache [
 				inPackage: aPackageName.
 			self removeTemporaryClassNamed: aName inPackage: aPackageName ].
 	^ aName
+]
+
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> removingClassTwiceKeepsIndexBalanced [
+	"A class removed twice announces its removal twice: the index must not lower the weights twice."
+
+	<gtExample>
+	| aSelectors aBefore anEnvironment aClass |
+	aSelectors := #(#method1: #method2: #method1 #method2).
+	aBefore := aSelectors collect: [ :each | self indexStateOf: each ].
+	anEnvironment := GtPharoDummyEnvironment withPackages: 1 classes: 1.
+	[ aClass := anEnvironment anyDummyClass realClass.
+	GtPharoCodeModifier current removeClass: aClass.
+	self
+		assert: (aSelectors collect: [ :each | self indexStateOf: each ])
+		equals: aBefore.
+	GtPharoCodeModifier current removeClass: aClass.
+	self
+		assert: (aSelectors collect: [ :each | self indexStateOf: each ])
+		equals: aBefore ] ensure: [ anEnvironment removeFromSystem ].
+	self
+		assert: (aSelectors collect: [ :each | self indexStateOf: each ])
+		equals: aBefore.
+	^ aBefore
+]
+
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> removingClassTwiceKeepsSendsBalancedInIndex [
+	"The second removal of a class must not lower the weight of the selectors sent by its methods.
+	Another class sends the selector too, otherwise the weight would stop at zero."
+
+	<gtExample>
+	| aClassName aKeeperName aPackageName aSentSelector aWeightOf aBefore aClass aKeeper |
+	aClassName := ('GtIndexTwiceRemoved' , 'Class') asSymbol.
+	aKeeperName := ('GtIndexTwiceRemoved' , 'Keeper') asSymbol.
+	aPackageName := 'GtIndexTwiceRemoved' , 'Package'.
+	aSentSelector := ('gtIndexTwiceRemoved' , 'SentSelector') asSymbol.
+	aWeightOf := [ (GtPharoIndex current selectorCache nodeFor: aSentSelector)
+			ifNil: [ 0 ]
+			ifNotNil: [ :v | v weight ] ].
+	[ aKeeper := self temporaryClassNamed: aKeeperName in: aPackageName.
+	aKeeper
+		compile: 'keep
+
+	^ self ' , aSentSelector.
+	aBefore := aWeightOf value.
+	self assert: aBefore equals: 1.
+	aClass := self temporaryClassNamed: aClassName in: aPackageName.
+	aClass
+		compile: 'probe
+
+	^ self ' , aSentSelector.
+	self assert: aWeightOf value equals: aBefore + 1.
+	GtPharoCodeModifier current removeClass: aClass.
+	self assert: aWeightOf value equals: aBefore.
+	GtPharoCodeModifier current removeClass: aClass.
+	self assert: aWeightOf value equals: aBefore ]
+		ensure: [ self removeTemporaryClassNamed: aClassName inPackage: aPackageName.
+			self removeTemporaryClassNamed: aKeeperName inPackage: aPackageName ].
+	self assert: aWeightOf value equals: 0.
+	^ aBefore
+]
+
+{ #category : #'examples - dummy environment' }
+GtPharoIndexExamples >> removingDummyEnvironmentAfterItsClassKeepsIndexBalanced [
+	"Managed runs remove the dummy environment of an example that already removed its class"
+
+	<gtExample>
+	| aSelectors aBefore anEnvironment |
+	aSelectors := #(#method1: #method2: #method1 #method2).
+	aBefore := aSelectors collect: [ :each | self indexStateOf: each ].
+	anEnvironment := GtPharoDummyEnvironment withPackages: 1 classes: 1.
+	anEnvironment anyDummyClass realClass removeFromSystem.
+	anEnvironment removeFromSystem.
+	self
+		assert: (aSelectors collect: [ :each | self indexStateOf: each ])
+		equals: aBefore.
+	^ aBefore
 ]
 
 { #category : #examples }

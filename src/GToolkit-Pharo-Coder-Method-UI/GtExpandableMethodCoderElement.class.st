@@ -68,7 +68,10 @@ GtExpandableMethodCoderElement >> initialize [
 
 { #category : #'private - instance creation' }
 GtExpandableMethodCoderElement >> newModificationIndicator [
-	^ GtPharoMethodCoderModificationIndicator new withVerticalLeftIgnoredLayout
+	^ GtPharoMethodCoderModificationIndicator new
+		withVerticalLeftIgnoredLayout;
+		addAptitude: GtSourceCoderModificationIndicator expanderMarginAptitude;
+		yourself
 ]
 
 { #category : #'private - instance creation' }

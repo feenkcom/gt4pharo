@@ -148,6 +148,15 @@ GtReferencesAndImplementersPrefixTree >> implementersOf: aString [
 		ifNotNil: [ :impls | impls asOrderedCollection ]
 ]
 
+{ #category : #testing }
+GtReferencesAndImplementersPrefixTree >> includesImplementer: aMethod [
+	"Answer whether the very method is one of my implementers"
+
+	implementers ifNil: [ ^ false ].
+	^ implementers == aMethod
+		or: [ self implementersCollection identityIncludes: aMethod ]
+]
+
 { #category : #private }
 GtReferencesAndImplementersPrefixTree >> moveDataTo: newChild [
 	super moveDataTo: newChild.
@@ -177,14 +186,20 @@ GtReferencesAndImplementersPrefixTree >> notifyNotInstalledImplementers [
 
 { #category : #removing }
 GtReferencesAndImplementersPrefixTree >> removeImplementer: aMethod [
+	"Remove the method from my implementers. Answer whether it was one of them."
+
 	| index |
-	implementers ifNil: [ ^ self ].
-	implementers == aMethod ifTrue: [ ^ implementers := nil ].
+	implementers ifNil: [ ^ false ].
+	implementers == aMethod
+		ifTrue: [ implementers := nil.
+			^ true ].
 	implementers isArray
 		ifTrue: [ implementers := implementers asOrderedCollection ].
-	implementers class == OrderedCollection ifFalse: [ ^ self ].
+	implementers class == OrderedCollection ifFalse: [ ^ false ].
 	index := implementers identityIndexOf: aMethod.
-	index > 0 ifTrue: [ implementers removeAt: index ].
+	index > 0 ifFalse: [ ^ false ].
+	implementers removeAt: index.
+	^ true
 ]
 
 { #category : #accessing }

@@ -65,6 +65,26 @@ GtPharoIndex >> addClassWordsFor: newClassName [
 ]
 
 { #category : #private }
+GtPharoIndex >> addMethodToCache: aMethod [
+	"Index the method. The caller holds the index lock.
+	A method can be removed from its class while its addition is still being announced, for example by another subscriber that renames it. Then the removal reached the index first, so the method must not be indexed anymore."
+
+	| addedMethod node |
+	addedMethod := aMethod methodClass
+			compiledMethodAt: aMethod selector
+			ifAbsent: [ ^ self ].
+	node := selectorCache add: addedMethod selector weight: 1.
+	node weight = 1
+		ifTrue: [ self
+				wordsIn: addedMethod selector
+				do: [ :word | 
+					(selectorWordCache add: word asLowercase weight: 1)
+						addName: addedMethod selector ] ].
+	node addImplementer: addedMethod gtIndexMethod.
+	self addSendsFrom: addedMethod
+]
+
+{ #category : #private }
 GtPharoIndex >> addSendsFrom: aMethod [
 	| seen globalBlock selectorBlock method indexMethod |
 	method := aMethod gtOriginalMethod.
@@ -509,36 +529,26 @@ GtPharoIndex >> isIgnoredMethod: aMethod [
 { #category : #private }
 GtPharoIndex >> methodAdded: anAnnouncement [
 	(self isIgnoredMethod: anAnnouncement method) ifTrue: [ ^ self ].
-	self
-		critical: [ | node addedMethod |
-			addedMethod := anAnnouncement method methodClass
-					compiledMethodAt: anAnnouncement method selector
-					ifAbsent: [ anAnnouncement method ].
-			node := selectorCache add: addedMethod selector weight: 1.
-			node weight = 1
-				ifTrue: [ self
-						wordsIn: addedMethod selector
-						do: [ :word | 
-							(selectorWordCache add: word asLowercase weight: 1)
-								addName: addedMethod selector ] ].
-			node addImplementer: addedMethod gtIndexMethod.
-			self addSendsFrom: addedMethod ]
+	self critical: [ self addMethodToCache: anAnnouncement method ]
 ]
 
 { #category : #private }
 GtPharoIndex >> methodModified: anAnnouncement [
 	(self isIgnoredMethod: anAnnouncement newMethod) ifTrue: [ ^ self ].
 	self
-		critical: [ | newMethod selector |
+		critical: [ | newMethod selector node |
 			selector := anAnnouncement newMethod selector.
 			newMethod := anAnnouncement newMethod methodClass
 					compiledMethodAt: selector
 					ifAbsent: [ anAnnouncement newMethod ].
-			(selectorCache nodeFor: selector)
-				ifNotNil: [ :node | 
-					node
-						removeImplementer: anAnnouncement oldMethod gtIndexMethod;
-						addImplementer: newMethod gtIndexMethod ].
+			node := selectorCache nodeFor: selector.	"The old method was never indexed, for example because it was compiled silently:
+			removing its sends would lower the weights below the real ones. Index the new method instead"
+			(node notNil
+				and: [ node includesImplementer: anAnnouncement oldMethod gtIndexMethod ])
+				ifFalse: [ ^ self addMethodToCache: newMethod ].
+			node
+				removeImplementer: anAnnouncement oldMethod gtIndexMethod;
+				addImplementer: newMethod gtIndexMethod.
 			self removeSendsFrom: anAnnouncement oldMethod.
 			self addSendsFrom: newMethod ]
 ]
@@ -652,10 +662,19 @@ GtPharoIndex >> removeClassWordsFor: className [
 
 { #category : #private }
 GtPharoIndex >> removeMethodFromCache: method [
+	"Update the index only if the method is indexed: a class can be removed twice,
+	and methods compiled silently were never added. Removing such a method again
+	would lower the weights of its selector and of its sends below the real ones."
+
+	| indexMethod |
 	(self isIgnoredMethod: method) ifTrue: [ ^ self ].
+	indexMethod := method gtIndexMethod.
+	(selectorCache nodeFor: method selector)
+		ifNil: [ ^ self ]
+		ifNotNil: [ :aNode | (aNode includesImplementer: indexMethod) ifFalse: [ ^ self ] ].
 	(selectorCache remove: method selector weight: 1)
 		ifNotNil: [ :node | 
-			node removeImplementer: method gtIndexMethod.
+			node removeImplementer: indexMethod.
 			node weight = 0
 				ifTrue: [ self
 						wordsIn: method selector

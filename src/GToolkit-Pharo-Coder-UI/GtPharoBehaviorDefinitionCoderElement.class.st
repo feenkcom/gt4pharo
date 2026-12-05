@@ -170,22 +170,21 @@ GtPharoBehaviorDefinitionCoderElement >> initializeElements [
 { #category : #accessing }
 GtPharoBehaviorDefinitionCoderElement >> newModificationIndicator [
 	^ BlElement new
-		constraintsDo: [ :c |
+		constraintsDo: [ :c | 
 			c ignoreByLayout.
 			c ignored horizontal alignLeft.
 			c horizontal exact: 5.
-			c vertical matchParent.
-			c margin: (BlInsets left: 8) ];
+			c vertical matchParent ];
+		addAptitude: GtSourceCoderModificationIndicator expanderMarginAptitude;
 		preventMeAndChildrenMouseEvents;
 		background: self theme status changesBackgroundColor;
 		id: GtTextualCoderModificationIndicatorId;
 		visibility: BlVisibility gone;
-		withAsyncPromiseDo: [ :anElementPromise |
+		withAsyncPromiseDo: [ :anElementPromise | 
 			anElementPromise
-				whenSuccess: [ :anIndicator :isModified |
-					anIndicator visibility: (isModified
-						ifTrue: [ BlVisibility visible ]
-						ifFalse: [ BlVisibility gone ]) ] ]
+				whenSuccess: [ :anIndicator :isModified | 
+					anIndicator
+						visibility: (isModified ifTrue: [ BlVisibility visible ] ifFalse: [ BlVisibility gone ]) ] ]
 ]
 
 { #category : #'private - accessing' }
