@@ -6,7 +6,7 @@ Class {
 
 { #category : #'as yet unclassified' }
 GtPharoMethodTestCaseNotPassedState class >> color [
-	^ BrGlamorousColors paleFailureBackgroundColor
+	^BlTheme default status failureBorderColor
 ]
 
 { #category : #testing }
