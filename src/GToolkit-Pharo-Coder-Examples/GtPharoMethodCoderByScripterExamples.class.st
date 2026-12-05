@@ -1804,30 +1804,66 @@ GtPharoMethodCoderByScripterExamples >> coderExpandClickingOnExpander [
 	<gtExample>
 	| aScripter |
 	aScripter := self coderCollapseProgrammatically.
-
 	aScripter
-		clickStep: [ :s | 
-			s
-				id: GtSourceCoderExpanderToggleId ].
-
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the collapsed expander segments';
+				id: GtSourceCoderExpanderToggleId;
+				do: [ :aToggle | 
+					| aMainBar aSecondBar |
+					self assert: aToggle children size equals: 2.
+					self
+						assert: (aToggle children
+								allSatisfy: [ :aBar | aBar isVisible and: [ aBar width = aToggle width ] ]).
+					aMainBar := aToggle childNamed: #mainBar.
+					aSecondBar := aToggle children second.
+					self assert: aMainBar position equals: 0 @ 0.
+					self assert: aSecondBar height equals: 2.
+					self assert: aSecondBar position y - aMainBar height equals: 1.
+					self
+						assert: aSecondBar position y + aSecondBar height
+						equals: aToggle height ] ].
+	aScripter
+		doStep: [ :aStep | 
+			aStep
+				label: 'Click the gap between the segments';
+				id: GtSourceCoderExpanderToggleId;
+				block: [ :aToggle | 
+					| aMainBar aSecondBar aGap |
+					aMainBar := aToggle childNamed: #mainBar.
+					aSecondBar := aToggle children second.
+					aGap := aToggle bounds inSpace center x
+							@ ((aMainBar bounds inSpace bottom + aSecondBar bounds inSpace top) / 2).
+					BlSpace simulateMouseDownOn: aToggle at: aGap.
+					BlSpace simulateMouseUpOn: aToggle at: aGap ] ].
 	aScripter
 		assertStep: [ :s | 
 			s
 				satisfies: [ :aCoderViewModel | aCoderViewModel expanded ];
 				onModel ].
-
 	aScripter
 		assertStep: [ :s | 
 			s
 				satisfies: [ :aCoderViewModel | aCoderViewModel focused not ];
 				onModel ].
-
 	aScripter
 		assertStep: [ :s | 
 			s
 				satisfies: [ :anExpandableCoderElement | anExpandableCoderElement isExpanded ];
 				onSelf ].
-
+	aScripter
+		checkStep: [ :aStep | 
+			aStep
+				label: 'Check the solid expanded expander bar';
+				id: GtSourceCoderExpanderToggleId;
+				do: [ :aToggle | 
+					| aMainBar |
+					aMainBar := aToggle childNamed: #mainBar.
+					self assert: aMainBar position equals: 0 @ 0.
+					self assert: aMainBar size equals: aToggle size.
+					self
+						assert: (aToggle children select: [ :aBar | aBar isVisible ]) asArray
+						equals: {aMainBar} ] ].
 	^ aScripter
 ]
 
