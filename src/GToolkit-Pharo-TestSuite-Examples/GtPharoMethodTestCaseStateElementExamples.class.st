@@ -5,16 +5,14 @@ Class {
 }
 
 { #category : #asserting }
-GtPharoMethodTestCaseStateElementExamples >> assert: anElement backgroundColor: aColor [ 
+GtPharoMethodTestCaseStateElementExamples >> assert: anElement backgroundColor: anExpectedRole [
+	| aPaintColor |
+	self assert: anElement background class equals: BlPaintBackground.
+	self assert: anElement background paint class equals: BlColorPaint.
+	aPaintColor := anElement background paint color.
+	self assert: (aPaintColor isKindOf: BlThemeableColor).
 	self
-		assert: anElement background class 
-		equals: BlPaintBackground.
-	self
-		assert: anElement background paint class 
-		equals: BlColorPaint.
-	self
-		assert: anElement background paint color 
-		equals: aColor.
+		assert: (aPaintColor blocResolveForTheme: anElement theme) == anExpectedRole
 ]
 
 { #category : #accessing }
@@ -44,9 +42,9 @@ GtPharoMethodTestCaseStateElementExamples >> stateElement_NotExecuted [
 	anElement testCase: aTestCase.
 	self assert: anElement testCase equals: aTestCase.
 	self assert: anElement testResult isNil.
-	self 
-		assert: anElement 
-		backgroundColor: GtPharoMethodNotExecutedState color.
+	self
+		assert: anElement
+		backgroundColor: anElement theme status notExecutedBackgroundColor.
 	^ anElement
 ]
 
@@ -56,11 +54,71 @@ GtPharoMethodTestCaseStateElementExamples >> stateElement_Success [
 	| anElement aTestCase |
 	anElement := self stateElement_NotExecuted.
 	aTestCase := anElement testCase.
-	BlUseAsyncFeatures disableDuring: [
-		aTestCase play ].
+	BlUseAsyncFeatures disableDuring: [ aTestCase play ].
 	self assert: anElement testCase isPassed.
-	self 
-		assert: anElement 
-		backgroundColor: GtPharoMethodTestCasePassedState color.
+	self
+		assert: anElement
+		backgroundColor: anElement theme status successBackgroundColor.
 	^ anElement
+]
+
+{ #category : #examples }
+GtPharoMethodTestCaseStateElementExamples >> statusMarkersUseThemeColors [
+	<gtExample>
+	<return: #BrHorizontalPane>
+	| aPreview someStates |
+	someStates := {{GtPharoMethodNotExecutedState.
+				#notExecutedBackgroundColor}.
+			{GtPharoMethodTestCaseSkippedState.
+				#neutralBackgroundColor}.
+			{GtPharoMethodTestCasePassedState.
+				#successBackgroundColor}.
+			{GtPharoMethodTestCaseFailureState.
+				#failureBackgroundColor}.
+			{GtPharoMethodTestCaseErrorState.
+				#errorBackgroundColor}.
+			{GtPharoMethodTestCaseNotPassedState.
+				#failureBackgroundColor}.
+			{GtPharoMethodNotExecutableTestCaseState.
+				#paleErrorBackgroundColor}.
+			{GtPharoMethodTestCaseUncompleteState.
+				#incompleteBackgroundColor}}.
+	aPreview := BrHorizontalPane new fitContent.
+	{BrGlamorousLightTheme new.
+		BrGlamorousDarkTheme new}
+		do: [ :aTheme | 
+			| aColumn |
+			aColumn := BrVerticalPane new
+					hExact: 152;
+					vFitContent;
+					cellSpacing: 4;
+					padding: (BlInsets all: 8);
+					theme: aTheme;
+					background: aTheme default contentBackground.
+			aPreview addChild: aColumn.
+			aColumn
+				addChild: (BrLabel new
+						aptitude: BrGlamorousLabelAptitude;
+						text: ((aTheme isKindOf: BrGlamorousLightTheme)
+								ifTrue: [ 'Light theme' ]
+								ifFalse: [ 'Dark theme' ])).
+			someStates
+				do: [ :aStateAndRole | 
+					| aState anElement aRow |
+					aState := aStateAndRole first.
+					anElement := aState asElement.
+					aRow := BrHorizontalPane new
+							hMatchParent;
+							vFitContent;
+							alignCenterLeft;
+							cellSpacing: 8;
+							addChild: anElement;
+							addChild: (BrLabel new
+									aptitude: BrGlamorousLabelAptitude;
+									text: aState label).
+					aColumn addChild: aRow.
+					self
+						assert: anElement
+						backgroundColor: (aTheme status perform: aStateAndRole second) ] ].
+	^ aPreview
 ]
