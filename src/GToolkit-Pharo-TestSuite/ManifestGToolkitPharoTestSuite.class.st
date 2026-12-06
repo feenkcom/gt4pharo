@@ -13,7 +13,7 @@ ManifestGToolkitPharoTestSuite class >> mustOnlyDependOn [
 
 	^ {
 		'Announcements-Core'.
-		'Brick'.
+"		'Brick'."
 		'Collections-Sequenceable'.
 		'Collections-Unordered'.
 		'Futures'.
