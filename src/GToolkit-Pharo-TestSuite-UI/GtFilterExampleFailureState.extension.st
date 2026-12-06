@@ -2,7 +2,7 @@ Extension { #name : #GtFilterExampleFailureState }
 
 { #category : #'*GToolkit-Pharo-TestSuite-UI' }
 GtFilterExampleFailureState >> color [
-	^ BrGlamorousColors failureBackgroundColor
+	^ BlTheme default status failureBackgroundColor
 ]
 
 { #category : #'*GToolkit-Pharo-TestSuite-UI' }

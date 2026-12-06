@@ -99,7 +99,7 @@ GtPharoCoderUIUtility class >> filteredMethodsPhlowViewFor: aView context: aPhlo
 GtPharoCoderUIUtility class >> newExamplesDropdownButtonForViewModel: aViewModel [
 	^ GtPharoSuiteShowButton new
 		id: GtPharoExampleSuiteShowButtonId;
-		label: 'Run Examples';
+		label: 'Run examples';
 		suiteViewModel: aViewModel;
 		yourself
 ]
@@ -108,7 +108,7 @@ GtPharoCoderUIUtility class >> newExamplesDropdownButtonForViewModel: aViewModel
 GtPharoCoderUIUtility class >> newTestsDropdownButtonForViewModel: aViewModel [
 	^ GtPharoSuiteShowButton new
 		id: GtPharoTestSuiteShowButtonId;
-		label: 'Run Tests';
+		label: 'Run tests';
 		suiteViewModel: aViewModel;
 		yourself
 ]

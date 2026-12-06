@@ -98,6 +98,20 @@ GtCoderSelectionSearch >> gtSearchCaseSensitiveLiteralSubstringFor: anAction [
 ]
 
 { #category : #'gt - actions' }
+GtCoderSelectionSearch >> gtSearchLiteralReferencesFor: anAction [
+	<gtAction>
+	self hasSearchableSelection ifFalse: [ ^ anAction noAction ].
+	^ anAction button
+		priority: 10;
+		target: GtCoderSelectionSearchTarget;
+		icon: BrGlamorousVectorIcons search;
+		label: 'References';
+		menuItemPreview: self selectionPreview;
+		menuItemGroup: BrMenuItemGroupConfiguration navigation;
+		action: [ :aButton | aButton phlow spawnObject: self selectedString gtReferences ]
+]
+
+{ #category : #'gt - actions' }
 GtCoderSelectionSearch >> gtSearchLiteralSubstringFor: anAction [
 	<gtAction>
 	self hasSearchableSelection ifFalse: [ ^ anAction noAction ].
