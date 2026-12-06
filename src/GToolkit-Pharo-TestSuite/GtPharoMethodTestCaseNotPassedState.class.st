@@ -4,11 +4,6 @@ Class {
 	#category : #'GToolkit-Pharo-TestSuite-States'
 }
 
-{ #category : #'as yet unclassified' }
-GtPharoMethodTestCaseNotPassedState class >> color [
-	^ BrGlamorousColors paleFailureBackgroundColor
-]
-
 { #category : #testing }
 GtPharoMethodTestCaseNotPassedState class >> includesCoder: aCoder [
 
