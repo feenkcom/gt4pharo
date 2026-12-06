@@ -174,10 +174,9 @@ GtCoderSelectionSearchByScripterExamples >> expectedSearchSubmenuItemLabels [
 
 	| theLabels |
 	theLabels := #('Literals containing (case insensitive) Selection Search' 'Literals containing (case sensitive) Selection Search').
-
-	^ GtCoderSelectionSearch isSubstringSearchEnabled
-		ifTrue: [ theLabels , #('Source code containing Selection Search') ]
-		ifFalse: [ theLabels ]
+	GtCoderSelectionSearch isSubstringSearchEnabled
+		ifTrue: [ theLabels := theLabels , #('Source code containing Selection Search') ].
+	^ theLabels , #('References Selection Search')
 ]
 
 { #category : #steps }

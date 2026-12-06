@@ -102,7 +102,7 @@ GtCoderSelectionSearch >> gtSearchLiteralReferencesFor: anAction [
 	<gtAction>
 	self hasSearchableSelection ifFalse: [ ^ anAction noAction ].
 	^ anAction button
-		priority: 10;
+		priority: 40;
 		target: GtCoderSelectionSearchTarget;
 		icon: BrGlamorousVectorIcons search;
 		label: 'References';
