@@ -4,9 +4,6 @@ Class {
 	#instVars : [
 		'programCounterHighlight'
 	],
-	#classVars : [
-		'ProgramCounterTextAttribute'
-	],
 	#category : #'GToolkit-Pharo-Coder-Method-UI-! View Models'
 }
 
@@ -99,14 +96,6 @@ GtPharoMethodContextCoderViewModel >> programCounterRange [
 	^ self coderModel programCounterRange
 ]
 
-{ #category : #'private - updating' }
-GtPharoMethodContextCoderViewModel >> programCounterTextAttribute [
-	^ ProgramCounterTextAttribute
-		ifNil: [ ProgramCounterTextAttribute := (BlTextUnderlayAttribute
-					paint: BrGlamorousColors debuggerTextHighlightColor)
-					beNotOverwritableByStyler ]
-]
-
 { #category : #accessing }
 GtPharoMethodContextCoderViewModel >> receiverClass [
 	^ self coderModel receiverClass
@@ -131,11 +120,11 @@ GtPharoMethodContextCoderViewModel >> updateProgramCounterRange: aSourceCode [
 	programCounterHighlight := nil.
 
 	self programCounterRange
-		ifNotNil: [ :anInterval |
+		ifNotNil: [ :anInterval | 
 			programCounterHighlight := self
 					addTextHighlight: (BrTextHighlight
 							id: self class debuggerTextHighlightId
-							color: BrGlamorousColors debuggerTextHighlightColor)
+							color: BlTheme default editor programCounterHighlight)
 					overRange: (BrTextCharacterRange
 							start: (anInterval first min: aSourceText text size)
 							end: (anInterval last min: aSourceText text size)
