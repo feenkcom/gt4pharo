@@ -327,7 +327,7 @@ GtExtractMethodToComponentController >> receiverClassName: aSymbol [
 { #category : #accessing }
 GtExtractMethodToComponentController >> refactoring [
 	| refactoring model |
-	receiver = 'self'
+	(receiver sameContentAs: 'self')
 		ifTrue: [ model := self createModel.
 			^ GtExtractMethodRefactoring
 				model: model
@@ -436,12 +436,12 @@ GtExtractMethodToComponentController >> setDefaultOptionsOn: aRefactoring [
 	aRefactoring
 		setOption: #useExistingMethod
 			toUse: [ :ref :sel | 
-				receiver = 'self'
+				(receiver sameContentAs: 'self')
 					and: [ extractedSelectorKeywords := sel keywords.
 						isExisting := true ] ];
 		setOption: #extractAssignment
 			toUse: [ :ref :varName | 
-				receiver = 'self'
+				(receiver sameContentAs: 'self')
 					and: [ (aRefactoring model classFor: sourceCoderViewModel behavior)
 							definesVariable: varName ] ]
 ]
@@ -461,7 +461,7 @@ GtExtractMethodToComponentController >> setPreviewOptionsOn: aRefactoring [
 			toUse: [ :ref1 :sel1 | receiver = 'self' and: [ isExisting ] ];
 		setOption: #extractAssignment
 			toUse: [ :ref1 :varName1 | 
-				receiver = 'self'
+				(receiver sameContentAs: 'self')
 					and: [ (aRefactoring model classFor: sourceCoderViewModel behavior)
 							definesVariable: varName1 ] ]
 ]
