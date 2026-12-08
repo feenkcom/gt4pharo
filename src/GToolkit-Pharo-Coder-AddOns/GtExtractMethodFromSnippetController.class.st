@@ -44,15 +44,16 @@ GtExtractMethodFromSnippetController >> finishRefactoring: refactoring [
 { #category : #private }
 GtExtractMethodFromSnippetController >> getReceiverVariableFor: cls selector: sel [
 	| ast |
-	(receiver notNil and: [ receiver ~= 'self' or: [ self isForInspector ] ])
+	(receiver notNil
+		and: [ (receiver sameContentAs: 'self') not or: [ self isForInspector ] ])
 		ifTrue: [ ^ receiver ].
 	ast := (cls methodFor: sel) ast.
 	ast arguments isEmpty
 		ifTrue: [ ast
 				nodesDo: [ :each | 
 					(each isVariable and: [ Smalltalk globals includesKey: each name asSymbol ])
-						ifTrue: [ ^ receiver := each name ] ].
-			^ receiver := #Object ].
+						ifTrue: [ ^ receiver := each name asString ] ].
+			^ receiver := 'Object' ].
 	^ receiver := (ast arguments
 			detect: [ :each | (self boundReceiverValueFor: each name) notNil ]
 			ifNone: [ ast arguments first ]) name
@@ -114,7 +115,7 @@ GtExtractMethodFromSnippetController >> potentialReceivers [
 { #category : #executing }
 GtExtractMethodFromSnippetController >> refactoring [
 	| refactoring |
-	(self isForInspector not or: [ receiver ~= 'self' ])
+	(self isForInspector not or: [ (receiver sameContentAs: 'self') not ])
 		ifTrue: [ refactoring := GtExtractMethodFromSnippetRefactoring
 					extract: self extractionInterval
 					from: originalSource.

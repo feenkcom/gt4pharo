@@ -215,7 +215,10 @@ GtExtractToWrappedMethodObjectRefactoringController >> refactoring [
 				toUse: [ :methodName :ref | self wrappedMethodName: methodName in: ref ];
 			setOption: #selfArgumentName toUse: [ :ref | self selfArgumentName ];
 			setOption: #selectVariableToMoveTo
-				toUse: [ :ref :cls :sel | receiver = 'self' ifTrue: [ self selfArgumentName ] ifFalse: [ receiver ] ];
+				toUse: [ :ref :cls :sel | 
+					(receiver sameContentAs: 'self')
+						ifTrue: [ self selfArgumentName ]
+						ifFalse: [ receiver ] ];
 			setOption: #variableTypes
 				toUse: [ :ref :types :selected | 
 					potentialTypes := GtPrefixTree withAll: (types collect: [ :each | each name ]).
@@ -352,7 +355,7 @@ GtExtractToWrappedMethodObjectRefactoringController >> swapConstructorParameterW
 GtExtractToWrappedMethodObjectRefactoringController >> variableNameFor: oldName [
 	"name for the variable in the method object"
 
-	oldName = 'self'
+	(oldName sameContentAs: 'self')
 		ifTrue: [ ^ (String with: sourceCoderViewModel behavior name first asLowercase)
 				, sourceCoderViewModel behavior name allButFirst
 				copyReplaceAll: ' class'
