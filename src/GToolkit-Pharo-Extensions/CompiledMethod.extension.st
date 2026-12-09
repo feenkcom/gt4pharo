@@ -151,6 +151,17 @@ CompiledMethod >> gtHierarchyFilter [
 ]
 
 { #category : #'*GToolkit-Pharo-Extensions' }
+CompiledMethod >> gtMethodDiffFrom: beforeSource to: afterSource fromLabel: beforeLabel toLabel: afterLabel [
+	^ (GtMethodDiffElement
+		forClass: self methodClass
+		from: beforeSource
+		to: afterSource
+		using: GtSmaCCDiffSplitter forPharo)
+		asScrollableDiffFromLabel: beforeLabel
+		toLabel: afterLabel
+]
+
+{ #category : #'*GToolkit-Pharo-Extensions' }
 CompiledMethod >> gtPushDownMethodActionFor: anAction [
 	<gtAction>
 	self methodClass subclasses notEmpty ifFalse: [ ^ anAction noAction ].
