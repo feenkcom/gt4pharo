@@ -1561,10 +1561,10 @@ GtPharoMethodCoder >> safeVarNameBasedOn: aString in: ast [
 	ast
 		allNodesOfType: GtPharoVariableNode
 		do: [ :each | localVars add: each name source ].
-	localVars addAll: self behavior allInstVarNames.
+	self behavior allInstVarNames do: [ :each | localVars add: each asString ].
 	name := aString.
 	index := 1.
-	[ localVars includesSameContentAs: name ]
+	[ localVars includes: name ]
 		whileTrue: [ name := aString , index printString.
 			index := index + 1 ].
 	^ name

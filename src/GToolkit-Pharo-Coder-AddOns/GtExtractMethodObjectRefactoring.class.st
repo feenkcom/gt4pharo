@@ -162,7 +162,10 @@ GtExtractMethodObjectRefactoring >> createConstructor: methodName [
 				mn selector: methodName selector.
 				mn
 					arguments: (methodName arguments
-							collect: [ :each | each = 'self' ifTrue: [ self requestSelfArgumentName ] ifFalse: [ each ] ]).
+							collect: [ :each | 
+								(each sameContentAs: 'self')
+									ifTrue: [ self requestSelfArgumentName ]
+									ifFalse: [ each ] ]).
 				mn ];
 		setOption: #selectVariableToMoveTo toUse: [ :ref :cls :sel | className ];
 		setOption: #variableTypes
@@ -353,6 +356,6 @@ GtExtractMethodObjectRefactoring >> variablesToMove [
 		ifNil: [ | vars ast |
 			ast := class parseTreeForSelector: extractedMethodSelector.
 			vars := (ast arguments collect: #name) asOrderedCollection.
-			(self hasSelfReferenceIn: ast) ifTrue: [ vars add: 'self' ].
+			(self hasSelfReferenceIn: ast) ifTrue: [ vars add: #self ].
 			variablesToMove := (self options at: #variablesToMove) cull: vars cull: self ]
 ]
