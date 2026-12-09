@@ -108,6 +108,20 @@ GtStrictSymbolPharoOverridesExamples >> debuggerCreatesSetterForInstanceVariable
 	^ implementor
 ]
 
+{ #category : #'examples - AST' }
+GtStrictSymbolPharoOverridesExamples >> duplicateEmptyArgumentNamesAreReported [
+	"In faulty code the missing argument names are empty Strings (parse error nodes), the other variable names Symbols:
+	the semantic analysis finds the first empty name when it declares the second one"
+
+	<gtExample>
+	<return: #OCMethodNode>
+	| ast |
+	ast := OpalCompiler new parse: 'foo: bar: '.
+	self assert: ast isFaulty.
+	self assert: (ast allNotices anySatisfy: [ :each | each messageText = 'Name already defined' ]).
+	^ ast
+]
+
 { #category : #'examples - packages' }
 GtStrictSymbolPharoOverridesExamples >> emptyTagNameIsTheRootTag [
 	"Package>>#addClassTag: removes the package name from a category: the category 'Pkg-' gives the empty tag name #'', which is the root tag, as '' is.
@@ -173,6 +187,23 @@ GtStrictSymbolPharoOverridesExamples >> fileTreeClassDefinitionWithoutTag [
 	self assert: definition tagName equals: nil.
 	self assert: definition category equals: #'Foo-Bar'.
 	^ definition
+]
+
+{ #category : #'examples - Iceberg' }
+GtStrictSymbolPharoOverridesExamples >> jsonStylePropertiesKeepTheirFormat [
+	"The .properties files of some repositories are JSON, with the String key and value 'format' : 'filetree'; Iceberg writes #format : #filetree.
+	The repository keeps the FileTree writer and no second format key is added"
+
+	<gtExample>
+	<return: #IceRepositoryProperties>
+	| properties |
+	properties := IceRepositoryProperties new
+			properties: (STON fromString: '{''format'':''filetree''}');
+			ensureDefaultProperties;
+			yourself.
+	self assert: properties writerClass equals: IceLibgitFiletreeWriter.
+	self assert: properties properties size equals: 1.
+	^ properties
 ]
 
 { #category : #'examples - Iceberg' }
@@ -295,6 +326,23 @@ GtStrictSymbolPharoOverridesExamples >> staleMemberMapIsBuiltAgain [
 	self assert: (spec packageNamed: 'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
 	self assert: (spec packageNamed: #'Foo-Core' ifAbsent: [ nil ]) identicalTo: package.
 	^ spec
+]
+
+{ #category : #'examples - tools' }
+GtStrictSymbolPharoOverridesExamples >> textStyleIsFoundByAStringName [
+	"Text styles are registered by Symbol names and, by FontSet class>>#installAsTextStyle, by String names;
+	LogicalFontManager asks for them by String names"
+
+	<gtExample>
+	<return: #TextStyle>
+	| textStyles aName textStyle |
+	textStyles := TextConstants classPool at: #TextSharedInformation.
+	aName := 'GtStrictSymbolPharoOverridesExamplesStyle'.
+	textStyles at: aName put: TextStyle default.
+	[ textStyle := TextStyle named: aName copy ]
+		ensure: [ textStyles removeKey: aName ifAbsent: [  ] ].
+	self assert: textStyle identicalTo: TextStyle default.
+	^ textStyle
 ]
 
 { #category : #'examples - Metacello' }
