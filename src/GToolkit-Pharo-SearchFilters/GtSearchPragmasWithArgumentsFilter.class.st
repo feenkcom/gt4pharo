@@ -26,9 +26,13 @@ GtSearchPragmasWithArgumentsFilter >> arguments: anObject [
 
 { #category : #accessing }
 GtSearchPragmasWithArgumentsFilter >> includesMethod: aCompiledMethod [
+	"The arguments of the filter may be typed Strings, those of the pragma Symbols: compare them by content"
+
+	| pragmaArguments |
 	symbol ifNil: [ ^ true ].
-	^ (super includesMethod: aCompiledMethod)
-		and: [ (aCompiledMethod pragmaAt: symbol) arguments includesAll: self arguments ]
+	(super includesMethod: aCompiledMethod) ifFalse: [ ^ false ].
+	pragmaArguments := (aCompiledMethod pragmaAt: symbol) arguments.
+	^ self arguments allSatisfy: [ :each | pragmaArguments includesSameContentAs: each ]
 ]
 
 { #category : #accessing }
