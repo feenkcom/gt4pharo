@@ -291,12 +291,42 @@ GtPharoCodeHighlighterExamples >> selectorAndLiteralReferencePostcard [
 ]
 
 { #category : #'selector and literal reference' }
+GtPharoCodeHighlighterExamples >> selectorAndLiteralReferencePostcardString [
+	"References to a String literal give the String to the highlighter: it marks the Symbol literal with the same characters"
+	<gtExample>
+	| theIntervals |
+	
+	theIntervals := GtPharoSelectorReferenceAndLiteralHighlighter new
+		selector: 'postcard';
+		accept: self exampleMethodAst.
+		
+	self assert: theIntervals equals: {(517 to: 525)}.
+
+	^ self visualiseIntervals: theIntervals
+]
+
+{ #category : #'selector and literal reference' }
 GtPharoCodeHighlighterExamples >> selectorAndLiteralReferenceShow [
 	<gtExample>
 	| theIntervals |
 	
 	theIntervals := GtPharoSelectorReferenceAndLiteralHighlighter new
 		selector: #show:;
+		accept: self exampleMethodAst.
+		
+	self assert: theIntervals equals: {(716 to: 720). (761 to: 765)}.
+
+	^ self visualiseIntervals: theIntervals
+]
+
+{ #category : #'selector and literal reference' }
+GtPharoCodeHighlighterExamples >> selectorAndLiteralReferenceShowString [
+	"References to a String literal give the String to the highlighter: it marks the messages with the same selector"
+	<gtExample>
+	| theIntervals |
+	
+	theIntervals := GtPharoSelectorReferenceAndLiteralHighlighter new
+		selector: 'show:';
 		accept: self exampleMethodAst.
 		
 	self assert: theIntervals equals: {(716 to: 720). (761 to: 765)}.

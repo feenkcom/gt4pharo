@@ -35,7 +35,7 @@ GtSearchLiteralValueFilter >> hash [
 { #category : #testing }
 GtSearchLiteralValueFilter >> includesMethod: aCompiledMethod [
 	^ aCompiledMethod hasLiteralSuchThat: [ :aLiteralValue |
-		aLiteralValue = self literalValue ]
+		aLiteralValue sameContentAs: self literalValue ]
 ]
 
 { #category : #initialization }
