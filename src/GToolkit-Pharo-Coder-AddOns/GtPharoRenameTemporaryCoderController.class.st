@@ -54,8 +54,9 @@ GtPharoRenameTemporaryCoderController >> forbiddenNames [
 				ifTrue: [ someNames add: each source ] ].
 	aBehavior := sourceCoderViewModel behavior.
 	aBehavior
-		ifNotNil: [ someNames addAll: aBehavior allInstVarNames.
-			someNames addAll: (aBehavior instanceSide allClassVarNames collect: #asString) ].
+		ifNotNil: [ someNames addAll: (aBehavior allInstVarNames collect: #asString).
+			someNames
+				addAll: (aBehavior instanceSide allClassVarNames collect: #asString) ].
 	^ someNames asArray
 ]
 
