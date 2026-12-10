@@ -178,6 +178,11 @@ GtPharoCompletionStrategy >> localVariablesFor: aVariableNode [
 	^ vars
 ]
 
+{ #category : #private }
+GtPharoCompletionStrategy >> matchingIntervalsIn: aString matching: wordString [
+	^ GtPharoIndex current intervalsIn: aString matching: wordString
+]
+
 { #category : #accessing }
 GtPharoCompletionStrategy >> methodPattern: aMethodPattern [
 	methodPattern := aMethodPattern.
