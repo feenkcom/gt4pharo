@@ -29,9 +29,11 @@ GtMethodDiffElement class >> onBeforeCoder: aBeforeCoder afterCoder: anAfterCode
 
 { #category : #'instance creation' }
 GtMethodDiffElement class >> onBeforeCoder: aBeforeCoder afterCoder: anAfterCoder using: aSplitter [
-	| beforeText afterText change |
-	beforeText := self styledTextFor: aBeforeCoder.
-	afterText := self styledTextFor: anAfterCoder.
+	| beforeViewModel afterViewModel beforeText afterText change |
+	beforeViewModel := self viewModelFor: aBeforeCoder.
+	afterViewModel := self viewModelFor: anAfterCoder.
+	beforeText := self styledTextFor: beforeViewModel.
+	afterText := self styledTextFor: afterViewModel.
 	change := GtDiffBuilder
 			computeDifferencesFrom: beforeText asString
 			to: afterText asString
@@ -39,17 +41,31 @@ GtMethodDiffElement class >> onBeforeCoder: aBeforeCoder afterCoder: anAfterCode
 	^ (self onChange: change)
 		leftStyler: (GtFromTextStyler new sourceText: beforeText);
 		rightStyler: (GtFromTextStyler new sourceText: afterText);
+		beforeViewModel: beforeViewModel afterViewModel: afterViewModel;
 		yourself
 ]
 
 { #category : #private }
-GtMethodDiffElement class >> styledTextFor: aCoder [
-	| viewModel sourceText |
-	viewModel := aCoder asCoderViewModel.
-	sourceText := viewModel sourceText.
+GtMethodDiffElement class >> styledTextFor: aViewModel [
+	| sourceText |
+	sourceText := aViewModel sourceText.
 	sourceText isEmpty ifTrue: [ ^ sourceText ].
-	viewModel stylers: viewModel addOns wait stylers.
-	^ viewModel compositeStyler style: sourceText
+	^ aViewModel compositeStyler style: sourceText
+]
+
+{ #category : #private }
+GtMethodDiffElement class >> viewModelFor: aCoder [
+	| viewModel addOns |
+	viewModel := aCoder asCoderViewModel.
+	viewModel sourceText isEmpty ifTrue: [ ^ viewModel ].
+	addOns := viewModel addOns wait.
+	viewModel
+		stylers: addOns stylers;
+		shortcuts: (addOns shortcuts
+				select: [ :shortcut | 
+					(shortcut respondsTo: #isSafeForReadOnlyEditor)
+						and: [ shortcut isSafeForReadOnlyEditor ] ]).
+	^ viewModel
 ]
 
 { #category : #converting }
@@ -64,4 +80,89 @@ GtMethodDiffElement >> asScrollableDiffFromLabel: beforeLabel toLabel: afterLabe
 		hMatchParent;
 		vFitContentLimited;
 		addChild: self) asScrollableElement
+]
+
+{ #category : #private }
+GtMethodDiffElement >> beforeViewModel: aBeforeViewModel afterViewModel: anAfterViewModel [
+	leftElement coderViewModel: aBeforeViewModel.
+	rightElement coderViewModel: anAfterViewModel.
+	{aBeforeViewModel coderModel.
+		anAfterViewModel coderModel} asIdentitySet
+		do: [ :coder | 
+			coder announcer weak
+				when: GtCoderObjectSpawnRequest
+					send: #onCoderObjectSpawnRequest:
+					to: self;
+				when: GtCoderToolSpawnRequest
+					send: #onCoderToolSpawnRequest:
+					to: self ]
+]
+
+{ #category : #accessing }
+GtMethodDiffElement >> change: aCompositeDiffChange [
+	self releaseCoderPanes.
+	super change: aCompositeDiffChange
+]
+
+{ #category : #accessing }
+GtMethodDiffElement >> diff: aDiffBuilder [
+	self releaseCoderPanes.
+	super diff: aDiffBuilder
+]
+
+{ #category : #initialization }
+GtMethodDiffElement >> newTextElement [
+	^ GtMethodDiffPaneElement new
+		beReadOnlyWithSelection;
+		hMatchParent;
+		vFitContentLimited;
+		aptitude: self editorLook
+]
+
+{ #category : #private }
+GtMethodDiffElement >> onCoderObjectSpawnRequest: anAnnouncement [
+	self
+		withPaneForSpawnRequest: anAnnouncement
+		do: [ :paneContext | 
+			paneContext
+				spawnObject: anAnnouncement object
+				withDestination: anAnnouncement spawnDestination ]
+]
+
+{ #category : #private }
+GtMethodDiffElement >> onCoderToolSpawnRequest: anAnnouncement [
+	self
+		withPaneForSpawnRequest: anAnnouncement
+		do: [ :paneContext | 
+			paneContext
+				spawnTool: anAnnouncement tool
+				withDestination: anAnnouncement spawnDestination ]
+]
+
+{ #category : #private }
+GtMethodDiffElement >> releaseCoderPanes [
+	{leftElement.
+		rightElement}
+		do: [ :pane | 
+			pane editor model
+				ifNotNil: [ :viewModel | 
+					viewModel coderModel announcer unsubscribe: self.
+					pane releaseCoderViewModel.
+					(pane editor styler isKindOf: GtFromTextStyler)
+						ifTrue: [ pane editor styler: BlTextNullStyler new ] ] ]
+]
+
+{ #category : #private }
+GtMethodDiffElement >> withPaneForSpawnRequest: anAnnouncement do: aBlock [
+	| requester |
+	requester := anAnnouncement requesterObject asCoderRequesterObject.
+	{leftElement.
+		rightElement}
+		detect: [ :pane | requester isCoderViewModel: pane editor model ]
+		ifFound: [ :pane | 
+			pane
+				enqueueTask: (BlTaskAction new
+						action: [ (requester isCoderViewModel: pane editor model)
+								ifTrue: [ aBlock value: pane phlow ] ]) ]
+		ifNone: [  ]
 ]
