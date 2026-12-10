@@ -13,19 +13,19 @@ BaselineOfGToolkit4Pharo >> baseline: spec [
 				spec repository: 'github://feenkcom/pharo-futures:v0.6.174/src' ].
 		spec
 			baseline: 'GToolkitFileUtility' with: [
-				spec repository: 'github://feenkcom/gtoolkit-utility:v0.9.82/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-utility:v0.9.83/src' ].
 		spec
 			baseline: 'GToolkitExamplesEngine' with: [
-				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.159/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-examples:v0.8.160/src' ].
 		spec
 			baseline: 'GToolkitCoder' with: [
-				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.309/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-coder:v0.9.310/src' ].
 		spec
 			baseline: 'GToolkitCompleter' with: [
-				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.215/src' ].
+				spec repository: 'github://feenkcom/gtoolkit-completer:v0.9.216/src' ].
 		spec
 			baseline: 'GToolkit4Magritte' with: [
-				spec repository: 'github://feenkcom/gt4magritte:v0.7.218/src' ].
+				spec repository: 'github://feenkcom/gt4magritte:v0.7.219/src' ].
 		spec
 			baseline: 'SmaCCRuntime' with: [
 				spec repository: 'github://j-brant/SmaCC:d061540d5c870a39e74f37aab43547423277690b/src' ].
@@ -65,16 +65,16 @@ BaselineOfGToolkit4Pharo >> baseline: spec [
 			spec requires: #(#GToolkitCoder #GToolkitCompleter #GToolkitExamplesEngine #'GToolkit-Pharo-GtRefactorings' #'GToolkit-Pharo-Completer' #'GToolkit-Pharo-Metamodels' #'GToolkit-Pharo-Parser' #'GToolkit-Pharo-SearchFilters' #'GToolkit-Pharo-System' #'GToolkit-Pharo-TestSuite') ].
 		spec package: 'GToolkit-Pharo-Coder' with: [
 			spec requires: #(#GToolkitCoder #GToolkit4Magritte #GToolkitCompleter #'GToolkit-Pharo-Coder-Method' #'GToolkit-Pharo-Metamodels' #'GToolkit-Pharo-Parser' #'GToolkit-Pharo-SearchFilters' #'GToolkit-Pharo-System') ].
-		spec package: 'GToolkit-Pharo-Extensions' with: [
-			spec requires: #(#GToolkitCoder #'GToolkit-Pharo-Coder' #'GToolkit-Pharo-Metamodels' #'GToolkit-Pharo-BaseRefactorings') ].
 		spec package: 'GToolkit-Pharo-Coder-Method-UI' with: [
 			spec requires: #(#GToolkitCoder #GToolkitCompleter #'GToolkit-Pharo-Coder-Method' #'GToolkit-Pharo-Parser' #'GToolkit-Pharo-SearchFilters') ].
+		spec package: 'GToolkit-Pharo-Extensions' with: [
+			spec requires: #(#GToolkitCoder #'GToolkit-Pharo-Coder' #'GToolkit-Pharo-Coder-Method-UI' #'GToolkit-Pharo-Metamodels' #'GToolkit-Pharo-BaseRefactorings') ].
 		spec package: 'GToolkit-Pharo-Coder-UI' with: [
 			spec requires: #(#GToolkitCoder #GToolkit4Magritte #GToolkitCompleter #'GToolkit-Pharo-GtRefactorings' #'GToolkit-Pharo-Coder' #'GToolkit-Pharo-Coder-Method' #'GToolkit-Pharo-Coder-Method-UI' #'GToolkit-Pharo-Metamodels' #'GToolkit-Pharo-SearchFilters' #'GToolkit-Pharo-System' #'GToolkit-Pharo-TestSuite' #'GToolkit-Pharo-TestSuite-UI') ].
 		spec package: 'GToolkit-Pharo-Coder-AddOns' with: [
 			spec requires: #(#'GToolkit-Pharo-Coder-UI') ].
 		spec package: 'GToolkit-Pharo-Coder-Method-Examples' with: [
-			spec requires: #(#'GToolkit-Pharo-Coder-Method' #'GToolkit-Pharo-SearchFilters' #'GToolkit-Pharo-Coder-AddOns') ].
+			spec requires: #(#'GToolkit-Pharo-Extensions' #'GToolkit-Pharo-Coder-Method' #'GToolkit-Pharo-SearchFilters' #'GToolkit-Pharo-Coder-AddOns') ].
 		spec package: 'GToolkit-Pharo-StrictSymbolComparison' with: [
 			spec requires: #(#'GToolkit-Pharo-Coder-AddOns') ].
 		spec package: 'GT-PackageWithSuperclasses'.
