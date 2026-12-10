@@ -28,7 +28,7 @@ GtPharoSelectorReferenceAndLiteralHighlighter >> selector: aSymbol [
 GtPharoSelectorReferenceAndLiteralHighlighter >> visitMessage: aMessageNode [
 	super visitMessage: aMessageNode.
 
-	aMessageNode selector = selector
+	(aMessageNode selector sameContentAs: selector)
 		ifTrue: [
 			aMessageNode selectorParts do: [ :eachSelectorPart |
 				stream nextPut: (eachSelectorPart startPosition to: eachSelectorPart stopPosition) ] ]
@@ -44,6 +44,6 @@ GtPharoSelectorReferenceAndLiteralHighlighter >> visitNumberLiteral: aNumberLite
 GtPharoSelectorReferenceAndLiteralHighlighter >> visitSymbolLiteral: aNode [
 	super visitSymbolLiteral: aNode.
 
-	aNode symbol = selector
+	(aNode symbol sameContentAs: selector)
 		ifTrue: [ stream nextPut: (aNode startPosition to: aNode stopPosition) ]
 ]

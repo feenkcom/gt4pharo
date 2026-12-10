@@ -26,17 +26,19 @@ GtRGMethodDefinitionWithComparisonGroup >> gtViewComparisonFor: aView [
 	^ aView explicit
 		title: 'Comparison';
 		priority: 3;
-		stencil: [ | change styler compare |
-			change := GtDiffBuilder
-					computeDifferencesFrom: self penultimateMethod sourceCode
-					to: self lastMethod sourceCode
-					using: GtSmaCCDiffSplitter forPharo.
-			styler := GtCodeDiffRBTextStyler new.
-			compare := GtDiffElementWithLabelStencil new
-					fromLabelText: self penultimateMethod name;
-					toLabelText: self lastMethod name;
-					change: change;
-					styler: styler ]
+		stencil: [ | before after |
+			before := self penultimateMethod.
+			after := self lastMethod.
+			(GtMethodDiffElement
+				onBeforeCoder: (GtPharoMethodCoder
+						forClass: before methodClass
+						source: before sourceCode)
+				afterCoder: (GtPharoMethodCoder
+						forClass: after methodClass
+						source: after sourceCode)
+				using: GtSmaCCDiffSplitter forPharo)
+				asScrollableDiffFromLabel: before name
+				toLabel: after name ]
 ]
 
 { #category : #'*GToolkit-Pharo-Extensions' }

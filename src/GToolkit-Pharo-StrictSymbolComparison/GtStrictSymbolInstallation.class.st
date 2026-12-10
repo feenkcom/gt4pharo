@@ -10,8 +10,8 @@ Class {
 { #category : #'managing - steps' }
 GtStrictSymbolInstallation >> clearMetacelloMemberMaps [
 	"Metacello member lists cache their members by name (MetacelloMemberListSpec>>#map). A map cached before the strict comparison
-	overrides were loaded has Symbol keys, while the overrides key and look up the maps by Strings: clear the cached maps, so that
-	they are built again with the loaded code when they are next used"
+	overrides were loaded is a Dictionary, which finds a name only by a key of the same kind, while the overrides build the maps as
+	GtStringContentDictionary: clear the cached maps, so that they are built again with the loaded code when they are next used"
 
 	MetacelloMemberListSpec allSubInstancesDo: [ :each | each clearMemberMap ]
 ]

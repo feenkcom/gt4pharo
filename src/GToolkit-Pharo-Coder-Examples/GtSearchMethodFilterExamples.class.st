@@ -133,6 +133,19 @@ GtSearchMethodFilterExamples >> literalSearchWithNodeInCompiledMethod [
 	^ filter
 ]
 
+{ #category : #examples }
+GtSearchMethodFilterExamples >> literalValueFilterWithAString [
+	"A literal value filter on a String finds the Symbol literal with the same characters"
+
+	<gtExample>
+	<return: #GtSearchLiteralValueFilter>
+	| filter |
+	filter := GtSearchLiteralValueFilter forValue: 'implementorsOfThisMessage'.
+	self assert: (filter matches: GtSearchMethodFilterExamples >> #implementorsOfThisMessage).
+	self assert: (filter matches: GtSearchMethodFilterExamples >> #implementorsPatternFilter) not.
+	^ filter
+]
+
 { #category : #'examples - method conditions' }
 GtSearchMethodFilterExamples >> methodConditionsFilter_Default [
 	<gtExample>
@@ -289,6 +302,19 @@ GtSearchMethodFilterExamples >> pragmaFilterIsMethodPragmaFilter [
 	filter := GtSearchPragmasFilter forPragma: #gtExample.
 	self assert: filter isMethodPragmaFilter.
 	self assert: GtSearchPragmasWithArgumentsFilter new isMethodPragmaFilter not.
+	^ filter
+]
+
+{ #category : #examples }
+GtSearchMethodFilterExamples >> pragmaWithArgumentsFilterWithStrings [
+	"A pragma filter with String arguments finds the pragmas whose Symbol arguments have the same characters"
+
+	<gtExample>
+	<return: #GtSearchPragmasWithArgumentsFilter>
+	| filter |
+	filter := 'return:' gtPragmasWithArguments: #('GtSearchPragmasWithArgumentsFilter').
+	self assert: (filter matches: GtSearchMethodFilterExamples >> #pragmaWithArgumentsFilterWithStrings).
+	self assert: (filter matches: GtSearchMethodFilterExamples >> #literalValueFilterWithAString) not.
 	^ filter
 ]
 
