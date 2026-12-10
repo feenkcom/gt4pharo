@@ -1326,6 +1326,34 @@ GtPharoMethodCoderExamples >> orderedCollectionMethods [
 	^ class selectors asSortedCollection collect: [ :each | GtPharoMethodCoder forMethod: class >> each ]
 ]
 
+{ #category : #'examples - debug' }
+GtPharoMethodCoderExamples >> primitiveDebugCallsFailureBlockAfterReportingSyntaxError [
+	<gtExample>
+	| source coder context errors failureCount result |
+	source := 'foo ^ (1 + 2)'.
+	coder := GtPharoMethodCoder forClass: Object source: source.
+	context := coder asCoderViewModel evaluationContext
+			sourceString: source;
+			evaluatedSourceString: '1 +';
+			evaluatedInterval: (8 to: 10);
+			yourself.
+	errors := OrderedCollection new.
+	failureCount := 0.
+	coder announcer
+		when: GtCoderParseError
+		do: [ :error | errors add: error ]
+		for: errors.
+	result := coder
+			primitiveDebug: '1 +'
+			inContext: context
+			onFailDo: [ self assert: errors size equals: 1.
+				failureCount := failureCount + 1.
+				#debugCompilationFailed ].
+	self assert: failureCount equals: 1.
+	self assert: result equals: #debugCompilationFailed.
+	^ errors first
+]
+
 { #category : #'sample methods' }
 GtPharoMethodCoderExamples >> printStringReference [
 	^ self printString

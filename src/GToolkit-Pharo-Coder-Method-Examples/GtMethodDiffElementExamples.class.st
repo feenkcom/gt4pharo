@@ -110,6 +110,23 @@ GtMethodDiffElementExamples >> assertExpanderIn: anEditorId changes: aSelector i
 ]
 
 { #category : #private }
+GtMethodDiffElementExamples >> assertImplementors: aSelector from: anEditorId in: aScripter [
+	aScripter
+		assertStep: [ :step | 
+			step
+				label: 'Check the focused pane opened the expected implementors';
+				onScripter;
+				satisfies: [ :scripter | 
+					scripter events reversed
+						detectEventOfClass: GtPhlowObjectToSpawn
+						ifFound: [ :event | 
+							(event object isKindOf: GtSearchImplementorsFilter)
+								and: [ event object selector = aSelector
+										and: [ event sourceElement id = anEditorId asBlocElementId ] ] ]
+						ifNone: [ false ] ] ]
+]
+
+{ #category : #private }
 GtMethodDiffElementExamples >> assertPane: anEditorId shows: aString in: aScripter [
 	aScripter
 		checkStep: [ :step | 
@@ -128,6 +145,82 @@ GtMethodDiffElementExamples >> assertProgress: aString in: aScripter [
 				// GtDiffButtonsId;
 				// BrLabel;
 				do: [ :label | self assert: label text asString equals: aString ] ]
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> browseBehaviorInDiffPane [
+	<gtExample>
+	| scripter |
+	scripter := self scripterFrom: 'foo ^ Point new' to: 'foo ^ Array new'.
+	scripter
+		doStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				block: [ :pane | 
+					pane requestFocus.
+					pane editor moveCursorTo: (pane text asString findString: 'Point') + 1 ] ].
+	scripter
+		shortcutStep: [ :step | 
+			step
+				combination: GtSourceCoderBrowseBehaviorShortcut new combinationForPlatform;
+				// GtDiffOldTextId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				label: 'Check the pane opened the class coder';
+				onScripter;
+				satisfies: [ :aScripter | 
+					aScripter events reversed
+						detectEventOfClass: GtPhlowObjectToSpawn
+						ifFound: [ :event | (event tool isKindOf: GtClassCoderTool) and: [ event object == Point ] ]
+						ifNone: [ false ] ] ].
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> browseImplementorsInBothPanes [
+	<gtExample>
+	| scripter |
+	scripter := self scripterFrom: 'foo ^ self yourself' to: 'foo ^ self class'.
+	scripter
+		doStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				block: [ :pane | 
+					pane requestFocus.
+					pane editor moveCursorTo: (pane text asString findString: 'yourself') + 1 ] ].
+	scripter
+		shortcutStep: [ :step | 
+			step
+				label: 'Browse implementors at the cursor in the before pane';
+				combination: GtSourceCoderBrowseImplementorsShortcut new combinationForPlatform;
+				// GtDiffOldTextId ].
+	self
+		assertImplementors: #yourself
+		from: GtDiffOldTextId
+		in: scripter.
+	scripter
+		doStep: [ :step | 
+			step
+				// GtDiffNewTextId;
+				block: [ :pane | 
+					| start |
+					pane requestFocus.
+					start := pane text asString findString: 'class'.
+					pane selecter
+						from: start - 1 to: start + 4;
+						select ] ].
+	scripter
+		shortcutStep: [ :step | 
+			step
+				label: 'Browse implementors of the selection in the after pane';
+				combination: GtSourceCoderBrowseImplementorsShortcut new combinationForPlatform;
+				// GtDiffNewTextId ].
+	self
+		assertImplementors: #class
+		from: GtDiffNewTextId
+		in: scripter.
+	^ scripter
 ]
 
 { #category : #examples }
@@ -162,6 +255,166 @@ GtMethodDiffElementExamples >> comparisonViewResolvesEachMethodClass [
 		assertComparisonPane: GtDiffNewTextId
 		expands: GtPharoDummyTwoObject >> #number
 		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> debugDiffSelection [
+	<gtExample>
+	| before after scripter debugger |
+	before := 'foo ^ 40 + 2'.
+	after := 'foo ^ 40 + 3'.
+	scripter := self scripterFrom: before to: after.
+	self
+		select: '40 + 3'
+		inDiffPane: GtDiffNewTextId
+		in: scripter.
+	debugger := GtPharoDummyDebugger
+			useDuring: [ scripter
+					shortcutStep: [ :step | 
+						step
+							combination: GtSourceCoderDebugShortcut new combinationForPlatform;
+							// GtDiffNewTextId ] ].
+	self assert: debugger debugSession notNil.
+	self assert: debugger sourceCode equals: '40 + 3'.
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> diffPanesOnlyInstallSafeShortcuts [
+	<gtExample>
+	| before after scripter expected |
+	before := 'foo ^ self yourself'.
+	after := 'foo ^ self class'.
+	scripter := self scripterFrom: before to: after.
+	expected := {GtSourceCoderBrowseImplementorsShortcut.
+			GtSourceCoderBrowseReferencesShortcut.
+			GtSourceCoderBrowseBehaviorShortcut.
+			GtSourceCoderFoldNoiseShortcut.
+			GtSourceCoderSelectStatementUpShortcut.
+			GtSourceCoderSelectStatementDownShortcut.
+			GtSourceCoderPlayAndInspectShortcut.
+			GtSourceCoderPlayShortcut.
+			GtSourceCoderDebugShortcut.
+			GtSourceCoderPrintItShortcut.
+			GtSourceCoderSearchTextShortcut} asSet.
+	{GtDiffOldTextId -> before.
+		GtDiffNewTextId -> after}
+		do: [ :side | 
+			scripter
+				checkStep: [ :step | 
+					step
+						// side key;
+						do: [ :pane | 
+							| classes |
+							classes := Set new.
+							pane editor editorShortcuts
+								do: [ :shortcut | 
+									(shortcut isKindOf: GtSourceCoderShortcut)
+										ifTrue: [ self assert: shortcut isSafeForReadOnlyEditor.
+											classes add: shortcut class ] ].
+							self assert: (classes includesAll: expected).
+							self assert: pane isReadOnly ] ].
+			scripter
+				doStep: [ :step | 
+					step
+						// side key;
+						block: [ :pane | 
+							pane requestFocus.
+							pane editor moveCursorTo: 7 ] ].
+			{GtSourceCoderFormatShortcut.
+				GtSourceCoderMoveStatementDownShortcut.
+				GtSourceCoderSaveShortcut}
+				do: [ :shortcutClass | 
+					scripter
+						shortcutStep: [ :step | 
+							step
+								combination: shortcutClass new combinationForPlatform;
+								// side key ] ].
+			scripter
+				checkStep: [ :step | 
+					step
+						// side key;
+						do: [ :pane | 
+							self assert: pane text asString equals: side value.
+							self assert: pane editor model sourceText asString equals: side value.
+							self assert: pane editor hasSelection not ] ] ].
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> evaluateAndInspectDiffSelection [
+	<gtExample>
+	| before after scripter |
+	before := 'foo ^ 40 + 2'.
+	after := 'foo ^ 40 + 3'.
+	scripter := self scripterFrom: before to: after.
+	{GtDiffOldTextId -> 42.
+		GtDiffNewTextId -> 43}
+		do: [ :side | 
+			self
+				select: '40 + ' , (side value - 40) printString
+				inDiffPane: side key
+				in: scripter.
+			scripter
+				shortcutStep: [ :step | 
+					step
+						combination: GtSourceCoderPlayAndInspectShortcut new combinationForPlatform;
+						// side key ].
+			scripter
+				assertStep: [ :step | 
+					step
+						label: 'Check that the selected expression opened in the inspector';
+						onScripter;
+						satisfies: [ :aScripter | 
+							aScripter events reversed
+								detectEventOfClass: GtPhlowObjectToSpawn
+								ifFound: [ :event | event object = side value ]
+								ifNone: [ false ] ] ] ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> foldNoiseInReadOnlyDiffPane [
+	<gtExample>
+	| method source scripter wasFolded |
+	method := GtPharoMethodCoderExamples >> #instrumentedMethod.
+	source := method sourceCode.
+	scripter := self scripterFrom: source to: ''.
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				do: [ :pane | wasFolded := (self instrumentationFolderIn: pane) isFolded ] ].
+	scripter
+		shortcutStep: [ :step | 
+			step
+				combination: GtSourceCoderFoldNoiseShortcut new combinationForPlatform;
+				// GtDiffOldTextId ].
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				do: [ :pane | 
+					self assert: (self instrumentationFolderIn: pane) isFolded equals: wasFolded not.
+					self assert: pane text asString equals: source.
+					self assert: pane editor model sourceText asString equals: source ] ].
 	^ scripter
 ]
 
@@ -209,6 +462,18 @@ GtMethodDiffElementExamples >> inlineExpanders [
 	^ scripter
 ]
 
+{ #category : #private }
+GtMethodDiffElementExamples >> instrumentationFolderIn: aPane [
+	aPane editor
+		styledTextAttributesDo: [ :attributes | 
+			attributes
+				detect: [ :attribute | 
+					attribute class == GtTextFolderAttribute
+						or: [ attribute class == BrGlamorousFolderTextAttributeV2 ] ]
+				ifFound: [ :attribute | ^ attribute ] ].
+	self error: 'Expected a folding attribute in the method diff'
+]
+
 { #category : #examples }
 GtMethodDiffElementExamples >> navigateBetweenChanges [
 	<gtExample>
@@ -225,11 +490,10 @@ GtMethodDiffElementExamples >> navigateBetweenChanges [
 	scripter := self scripterFrom: before to: after.
 	self assertProgress: '1/2' in: scripter.
 	scripter
-		clickStep: [ :step | 
+		shortcutStep: [ :step | 
 			step
-				// GtDiffButtonsId;
-				// BrButton;
-				@ 2 ].
+				combination: BlKeyCombination builder primary arrowDown build;
+				// GtDiffNewTextId ].
 	self assertProgress: '2/2' in: scripter.
 	scripter
 		checkStep: [ :step | 
@@ -237,12 +501,83 @@ GtMethodDiffElementExamples >> navigateBetweenChanges [
 				// GtDiffNewTextId;
 				do: [ :editor | self assert: editor findMinMaxChildLayoutPositions first > 1 ] ].
 	scripter
-		clickStep: [ :step | 
+		shortcutStep: [ :step | 
 			step
-				// GtDiffButtonsId;
-				// BrButton;
-				@ 1 ].
+				combination: BlKeyCombination builder primary arrowUp build;
+				// GtDiffNewTextId ].
 	self assertProgress: '1/2' in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> playInReadOnlyDiffPane [
+	<gtExample>
+	| before after scripter |
+	before := 'foo ^ 40 + 2'.
+	after := 'foo ^ 40 + 3'.
+	scripter := self scripterFrom: before to: after.
+	self
+		select: '40 + 2'
+		inDiffPane: GtDiffOldTextId
+		in: scripter.
+	scripter
+		shortcutStep: [ :step | 
+			step
+				combination: GtSourceCoderPlayShortcut new combinationForPlatform;
+				// GtDiffOldTextId ].
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				do: [ :pane | 
+					| attributes |
+					attributes := pane text attributesAt: before size.
+					self
+						assert: (attributes
+								anySatisfy: [ :each | 
+									(each isKindOf: GtPlaygroundEvaluatedCodeButtonAttribute)
+										and: [ each result = 42 ] ]) ] ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> printDiffSelectionWithoutEditing [
+	<gtExample>
+	| before after scripter |
+	before := 'foo ^ 40 + 2'.
+	after := 'foo ^ 40 + 3'.
+	scripter := self scripterFrom: before to: after.
+	self
+		select: '40 + 3'
+		inDiffPane: GtDiffNewTextId
+		in: scripter.
+	scripter
+		shortcutStep: [ :step | 
+			step
+				combination: GtSourceCoderPrintItShortcut new combinationForPlatform;
+				// GtDiffNewTextId ].
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffNewTextId;
+				// GtCoderPrintStringElementId;
+				do: [ :result | self assert: result text asString equals: '43' ] ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
 	^ scripter
 ]
 
@@ -264,6 +599,35 @@ GtMethodDiffElementExamples >> removedMethod [
 		assertExpanderIn: GtDiffOldTextId
 		changes: 'yourself'
 		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> replacingMethodDiffReleasesShortcutContext [
+	<gtExample>
+	| scripter |
+	scripter := self scripterFrom: 'foo ^ self yourself' to: 'foo ^ self class'.
+	scripter
+		doStep: [ :step | 
+			step
+				block: [ :diff | 
+					diff
+						change: (GtDiffBuilder
+								computeDifferencesFrom: 'bar ^ 1'
+								to: 'bar ^ 2'
+								using: GtCharacterGroupDiffSplitter words) ] ].
+	{GtDiffOldTextId -> 'bar ^ 1'.
+		GtDiffNewTextId -> 'bar ^ 2'}
+		do: [ :side | 
+			scripter
+				checkStep: [ :step | 
+					step
+						// side key;
+						do: [ :pane | 
+							self assert: pane editor model isNil.
+							self assert: pane text asString equals: side value.
+							pane editor editorShortcuts
+								do: [ :shortcut | self assert: (shortcut isKindOf: GtSourceCoderShortcut) not ] ] ] ].
 	^ scripter
 ]
 
@@ -377,6 +741,81 @@ GtMethodDiffElementExamples >> ribbonFollowsExpandedCode [
 	^ scripter
 ]
 
+{ #category : #examples }
+GtMethodDiffElementExamples >> runtimeErrorFromPlayInDiffPane [
+	<gtExample>
+	| before after scripter debugSession |
+	before := 'foo ^ (1 / 0) + (40 + 2)'.
+	after := 'foo ^ 1 / 2'.
+	scripter := self scripterFrom: before to: after.
+	self
+		select: '1 / 0'
+		inDiffPane: GtDiffOldTextId
+		in: scripter.
+	[ scripter
+		doStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				block: [ :pane | 
+					| keyEvent |
+					keyEvent := BlShortcutEvent new currentTarget: pane.
+					[ GtSourceCoderPlayShortcut new performDueTo: keyEvent ]
+						on: GtCoderEvaluationUnhandledError
+						do: [ :failure | 
+							| exception |
+							exception := failure exception.
+							debugSession := GtDebugSession forExceptionFromExampleFor: exception.
+							failure requesterObject
+								notifyShowDebuggerRequest: debugSession
+								dueTo: exception
+								sourceString: failure sourceString
+								sourceInterval: failure sourceInterval
+								evaluationInfo: (GtCoderEvaluationUnhandledErrorInformation new
+										requesterObject: failure requesterObject;
+										evaluatedCode: failure evaluatedCode;
+										sourceString: failure sourceString;
+										sourceInterval: failure sourceInterval;
+										sourceCoder: failure sourceCoder).
+							failure return: nil ] ] ].
+	self assert: debugSession notNil.
+	scripter
+		assertStep: [ :step | 
+			step
+				exists;
+				// GtDiffOldTextId;
+				// GtSourceCoderErrorButtonElementId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				notExists;
+				// GtDiffNewTextId;
+				// GtSourceCoderErrorButtonElementId ].
+	self
+		select: '40 + 2'
+		inDiffPane: GtDiffOldTextId
+		in: scripter.
+	scripter
+		shortcutStep: [ :step | 
+			step
+				combination: GtSourceCoderPlayShortcut new combinationForPlatform;
+				// GtDiffOldTextId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				notExists;
+				// GtDiffOldTextId;
+				// GtSourceCoderErrorButtonElementId ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter ] ensure: [ debugSession ifNotNil: [ debugSession terminate ] ].
+	^ scripter
+]
+
 { #category : #private }
 GtMethodDiffElementExamples >> scripterFrom: beforeSource to: afterSource [
 	^ BlScripter new
@@ -386,4 +825,246 @@ GtMethodDiffElementExamples >> scripterFrom: beforeSource to: afterSource [
 				from: beforeSource
 				to: afterSource) showButtons;
 		yourself
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> searchInReadOnlyDiffPane [
+	<gtExample>
+	| before after scripter |
+	before := 'foo ^ self yourself'.
+	after := 'foo ^ self class'.
+	scripter := self scripterFrom: before to: after.
+	scripter
+		doStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				block: [ :pane | pane requestFocus ] ].
+	scripter
+		shortcutStep: [ :step | 
+			step
+				combination: GtSourceCoderSearchTextShortcut new combinationForPlatform;
+				// GtDiffOldTextId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				exists;
+				onPopover;
+				// BrEditorSearchTextElement ].
+	scripter type
+		text: 'yourself';
+		play.
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				do: [ :pane | 
+					self
+						assert: ((pane text attributesAt: (before findString: 'yourself'))
+								anySatisfy: [ :attribute | attribute isKindOf: BrEditorSearchTextMark ]) ] ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #private }
+GtMethodDiffElementExamples >> select: aSubstring inDiffPane: anEditorId in: aScripter [
+	aScripter
+		doStep: [ :step | 
+			step
+				// anEditorId;
+				block: [ :pane | 
+					| start |
+					pane requestFocus.
+					start := pane text asString findString: aSubstring.
+					pane selecter
+						overwrite;
+						from: start - 1 to: start + aSubstring size - 1;
+						select ] ]
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> selectStatementsInReadOnlyDiffPane [
+	<gtExample>
+	| before after scripter |
+	before := String cr join: #('foo' '	1 + 2.' '	^ 4 + 5').
+	after := String cr join: #('foo' '	1 + 2.' '	^ 4 + 6').
+	scripter := self scripterFrom: before to: after.
+	{{'1 + 2'.
+			GtSourceCoderSelectStatementDownShortcut.
+			'^ 4 + 5'}.
+		{'^ 4 + 5'.
+			GtSourceCoderSelectStatementUpShortcut.
+			'1 + 2'}}
+		do: [ :scenario | 
+			self
+				select: scenario first
+				inDiffPane: GtDiffOldTextId
+				in: scripter.
+			scripter
+				shortcutStep: [ :step | 
+					step
+						combination: scenario second new combinationForPlatform;
+						// GtDiffOldTextId ].
+			scripter
+				checkStep: [ :step | 
+					step
+						// GtDiffOldTextId;
+						do: [ :pane | 
+							self
+								assert: (pane editor selectedText asString includesSubstring: scenario third) ] ] ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> selectedSyntaxErrorMarkerFollowsCompilerPosition [
+	<gtExample>
+	| scripter |
+	{{'foo ^ [ :x | x ] value: 3'.
+			'value:'.
+			-1}.
+		{'foo ^ (1 + 2)'.
+			'1 +'.
+			2}}
+		do: [ :fixture | 
+			| source selection expectedAnchor |
+			source := fixture first.
+			selection := fixture second.
+			expectedAnchor := (source findString: selection) + fixture third.
+			scripter := self scripterFrom: source to: 'foo ^ 4'.
+			self
+				select: selection
+				inDiffPane: GtDiffOldTextId
+				in: scripter.
+			scripter
+				shortcutStep: [ :step | 
+					step
+						combination: GtSourceCoderPlayShortcut new combinationForPlatform;
+						// GtDiffOldTextId ].
+			scripter
+				checkStep: [ :step | 
+					step
+						label: 'Check the marker appears at the compiler’s insertion point';
+						// GtDiffOldTextId;
+						do: [ :pane | 
+							| anchors |
+							anchors := OrderedCollection new.
+							pane text
+								findAttributesSuchThat: [ :attribute | attribute isKindOf: GtSourceCoderErrorAttribute ]
+								indicesDo: [ :start :stop :attribute | anchors add: (start to: stop) ].
+							self assert: anchors asArray equals: {expectedAnchor to: expectedAnchor}.
+							self assert: pane text asString equals: source ] ] ].
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> syntaxErrorThenPlayInDiffPane [
+	<gtExample>
+	| before after scripter |
+	before := 'foo ^ (1 + 2)'.
+	after := 'foo ^ (1 + 3)'.
+	scripter := self scripterFrom: before to: after.
+	{GtSourceCoderPlayShortcut.
+		GtSourceCoderDebugShortcut}
+		do: [ :shortcutClass | 
+			self
+				select: '1 +'
+				inDiffPane: GtDiffOldTextId
+				in: scripter.
+			scripter
+				shortcutStep: [ :step | 
+					step
+						combination: shortcutClass new combinationForPlatform;
+						// GtDiffOldTextId ].
+			scripter
+				assertStep: [ :step | 
+					step
+						exists;
+						// GtDiffOldTextId;
+						// GtSourceCoderErrorButtonElementId ].
+			scripter
+				shortcutStep: [ :step | 
+					step
+						combination: BlKeyCombination escape;
+						onPopover;
+						// GtSourceCoderErrorContentElementId;
+						// BlTextElement ] ].
+	self
+		select: '1 + 2'
+		inDiffPane: GtDiffOldTextId
+		in: scripter.
+	scripter
+		shortcutStep: [ :step | 
+			step
+				combination: GtSourceCoderPlayShortcut new combinationForPlatform;
+				// GtDiffOldTextId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				notExists;
+				// GtDiffOldTextId;
+				// GtSourceCoderErrorButtonElementId ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> undeclaredVariableMarkerPrecedesName [
+	<gtExample>
+	| variable scripter |
+	variable := 'GtMethodDiffUndeclaredVariableFixture'.
+	{'foo ^ ' , variable.
+		'foo' , String cr , variable}
+		do: [ :source | 
+			scripter := self scripterFrom: source to: 'foo ^ 2'.
+			self
+				select: variable
+				inDiffPane: GtDiffOldTextId
+				in: scripter.
+			scripter
+				shortcutStep: [ :step | 
+					step
+						combination: GtSourceCoderPlayShortcut new combinationForPlatform;
+						// GtDiffOldTextId ].
+			scripter
+				checkStep: [ :step | 
+					step
+						label: 'Check the marker is anchored before the variable on its line';
+						// GtDiffOldTextId;
+						do: [ :pane | 
+							| start button line |
+							start := source findString: variable.
+							self
+								assert: ((pane text attributesAt: start - 1)
+										anySatisfy: [ :attribute | attribute isKindOf: GtSourceCoderErrorAttribute ]).
+							self
+								assert: ((pane text attributesAt: start)
+										anySatisfy: [ :attribute | attribute isKindOf: GtSourceCoderErrorAttribute ])
+										not.
+							button := (pane query // GtSourceCoderErrorButtonElementId) anyOne.
+							line := pane children at: (source lineNumberCorrespondingToIndex: start).
+							self
+								assert: (line bounds inSpace asRectangle containsPoint: button bounds inSpace center).
+							self assert: pane text asString equals: source ] ] ].
+	^ scripter
 ]
