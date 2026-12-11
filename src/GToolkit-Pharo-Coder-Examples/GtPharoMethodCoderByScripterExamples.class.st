@@ -430,6 +430,42 @@ GtPharoMethodCoderByScripterExamples >> binaryMethodCoderUI_Collapsed_Breadcrumb
 	^ aScripter
 ]
 
+{ #category : #examples }
+GtPharoMethodCoderByScripterExamples >> binaryMethodCoderUI_Collapsed_BreadcrumbHover [
+	<gtExample>
+	<return: #BlScripter>
+	| aScripter |
+	aScripter := self binaryMethodCoderUI_Collapsed_BreadcrumbContent.
+	{GtPharoHeaderPackageId.
+		GtPharoHeaderMethodReceiverBehaviorId}
+		do: [ :anId | 
+			aScripter
+				assertStep: [ :aStep | 
+					aStep
+						label: 'Check the breadcrumb border before hover';
+						// anId;
+						value: [ :aButton | aButton border ] equals: BlBorder empty ].
+			aScripter
+				mouseMoveOverStep: [ :aStep | 
+					aStep
+						label: 'Hover the breadcrumb';
+						// anId ].
+			aScripter
+				assertStep: [ :aStep | 
+					aStep
+						label: 'Check the breadcrumb hover border';
+						// anId;
+						value: [ :aButton | aButton border paint color ]
+							equals: [ :aButton | aButton theme button hoveredBorderColor ] ] ].
+	aScripter
+		assertStep: [ :aStep | 
+			aStep
+				label: 'Check that leaving the package breadcrumb clears its border';
+				// GtPharoHeaderPackageId;
+				value: [ :aButton | aButton border ] equals: BlBorder empty ].
+	^ aScripter
+]
+
 { #category : #'examples - binary method' }
 GtPharoMethodCoderByScripterExamples >> binaryMethodCoderUI_Collapsed_BreadcrumbOnClassNameClick [
 	<gtExample>

@@ -125,15 +125,9 @@ GtPharoMethodCoderHeaderElement >> newMethodDefiningBehaviorButton [
 	^ BrButton new
 		fitContent;
 		beSmallSize;
-		aptitude: BrGlamorousMetadataLabelAptitude new
-				+ (BrStyleCommonAptitude new
-						default: [ :aStyle | 
-							aStyle
-								geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
-								border: BlBorder empty ];
-						hovered: [ :aStyle | aStyle border: self theme button hoveredBorderColor ]);
-		addAptitude: (BrGlamorousWithExplicitContextMenuAptitude menu: [ 
-			self createMethodBehaviorContextMenu ]);
+		aptitude: BrGlamorousBreadcrumbItemAptitude;
+		addAptitude: (BrGlamorousWithExplicitContextMenuAptitude
+				menu: [ self createMethodBehaviorContextMenu ]);
 		action: [ self spawnMethodDefiningBehavior ]
 ]
 
@@ -142,15 +136,9 @@ GtPharoMethodCoderHeaderElement >> newMethodReceiverBehaviorButton [
 	^ BrButton new
 		fitContent;
 		beSmallSize;
-		aptitude: BrGlamorousMetadataLabelAptitude new
-				+ (BrStyleCommonAptitude new
-						default: [ :aStyle | 
-							aStyle
-								geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
-								border: BlBorder empty ];
-						hovered: [ :aStyle | aStyle border: self theme button hoveredBorderColor ]);
-		addAptitude: (BrGlamorousWithExplicitContextMenuAptitude menu: [ 
-			self createMethodReceiverBehaviorContextMenu ]);
+		aptitude: BrGlamorousBreadcrumbItemAptitude;
+		addAptitude: (BrGlamorousWithExplicitContextMenuAptitude
+				menu: [ self createMethodReceiverBehaviorContextMenu ]);
 		action: [ self spawnMethodReceiverBehavior ]
 ]
 
@@ -159,15 +147,9 @@ GtPharoMethodCoderHeaderElement >> newPackageButton [
 	^ BrButton new
 		fitContent;
 		beSmallSize;
-		aptitude: BrGlamorousMetadataLabelAptitude new
-				+ (BrStyleCommonAptitude new
-						default: [ :aStyle | 
-							aStyle
-								geometry: (BlRoundedRectangleGeometry cornerRadius: 4);
-								border: BlBorder empty ];
-						hovered: [ :aStyle | aStyle border: self theme button hoveredBorderColor ]);
-		addAptitude: (BrGlamorousWithExplicitContextMenuAptitude menu: [ 
-			self createPackageContextMenu ]);
+		aptitude: BrGlamorousBreadcrumbItemAptitude;
+		addAptitude: (BrGlamorousWithExplicitContextMenuAptitude
+				menu: [ self createPackageContextMenu ]);
 		action: [ self spawnPackage ]
 ]
 
