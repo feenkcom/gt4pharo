@@ -401,7 +401,8 @@ GtPharoPackageOverviewElement >> package: aPackage [
 
 { #category : #'private - streams' }
 GtPharoPackageOverviewElement >> packageDependenciesStream [
-	^ [ package gtDependenciesStatusByAnalyzer asAsyncStream ] asAsyncFuture asAsyncStream flatten
+	^ [ package gtDependenciesStatusByAnalyzer dependencies asAsyncStream ]
+		asAsyncFuture asAsyncStream flatten
 ]
 
 { #category : #'private - utilities' }
