@@ -11193,6 +11193,50 @@ GtPharoMethodCoderByScripterExamples >> moveVariableSource [
 			^ temp + 40]'
 ]
 
+{ #category : #examples }
+GtPharoMethodCoderByScripterExamples >> navigationMethodCoderHeader [
+	<gtExample>
+	<return: #GtPharoMethodCoderHeaderElement>
+	| aCoder |
+	aCoder := self binaryMethodCoder.
+	^ GtPharoMethodCoderHeaderElement new
+		textualCoderViewModel: aCoder asCoderViewModel;
+		yourself
+]
+
+{ #category : #examples }
+GtPharoMethodCoderByScripterExamples >> navigationMethodCoderWithHoveredBreadcrumbs [
+	<gtExample>
+	| aScripter |
+	aScripter := BlScripter new
+			extent: 540 @ 100;
+			element: self navigationMethodCoderHeader;
+			yourself.
+	{GtPharoHeaderPackageId.
+		GtPharoHeaderMethodReceiverBehaviorId}
+		do: [ :anId | 
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the breadcrumb before hover';
+						// anId;
+						value: [ :aButton | aButton border width ] equals: 0 ].
+			aScripter
+				mouseMoveOverStep: [ :aStep | 
+					aStep
+						label: 'Hover the breadcrumb';
+						// anId ].
+			aScripter
+				checkStep: [ :aStep | 
+					aStep
+						label: 'Check the breadcrumb hover border';
+						// anId;
+						satisfies: [ :aButton | 
+							(aButton border paint color blocResolveColorForTheme: aButton theme)
+								= (aButton theme button hoveredBorderColor blocResolveColorForTheme: aButton theme) ] ] ].
+	^ aScripter
+]
+
 { #category : #'examples - statement selection/motion' }
 GtPharoMethodCoderByScripterExamples >> nodeAtForSelection [
 	<gtExample>
