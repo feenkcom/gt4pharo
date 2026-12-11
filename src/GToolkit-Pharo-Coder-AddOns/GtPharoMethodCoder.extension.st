@@ -300,7 +300,10 @@ GtPharoMethodCoder >> addHierarchyImplementorsMenuAddOnsAst: anAst to: coderAddO
 				label: 'Browse hierarchy implementors'
 				requesterObject: aCoderViewModel
 				context: (GtCoderAddOnsBuildContext new documentId: aDocumentId))
-				ifNotNil: [ :anAction | anAction priority: 11 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 11 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
@@ -318,7 +321,10 @@ GtPharoMethodCoder >> addHierarchyMessageReferencesMenuAddOnsAst: anAst to: code
 				label: 'Browse hierarchy references'
 				requesterObject: aCoderViewModel
 				context: (GtCoderAddOnsBuildContext new documentId: aDocumentId))
-				ifNotNil: [ :anAction | anAction priority: 16 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 16 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }

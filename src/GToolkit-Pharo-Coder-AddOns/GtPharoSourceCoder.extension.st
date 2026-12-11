@@ -80,7 +80,10 @@ GtPharoSourceCoder >> addClassMenuAddOnsAst: anAst to: coderAddOns from: aCoderV
 				shortcut: GtSourceCoderBrowseBehaviorShortcut new
 				requesterObject: aCoderViewModel
 				context: (GtCoderAddOnsBuildContext new documentId: aDocumentId))
-				ifNotNil: [ :anAction | anAction priority: 13.01 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 13.01 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
@@ -151,7 +154,10 @@ GtPharoSourceCoder >> addClassReferencesMenuAddOnsAst: anAst to: coderAddOns fro
 				shortcut: GtSourceCoderBrowseReferencesShortcut new
 				requesterObject: aCoderViewModel
 				context: (GtCoderAddOnsBuildContext new documentId: aDocumentId))
-				ifNotNil: [ :anAction | anAction priority: 13.02 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 13.02 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
@@ -173,7 +179,10 @@ GtPharoSourceCoder >> addClassVariableReferencesMenuAddOnsAst: anAst to: coderAd
 				id: nil
 				shortcutKey: GtSourceCoderBrowseReferencesShortcut new
 						combinationForPlatform gtDisplayString)
-				ifNotNil: [ :anAction | anAction priority: 12 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 12 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
@@ -183,12 +192,22 @@ GtPharoSourceCoder >> addEvaluateAddonsTo: anAst to: coderAddOns [
 		addContextMenuItemFrom: GtSourceCoderDoItAndInspectShortcut new
 		group: BrMenuItemGroupConfiguration evaluation
 		withId: GtSourceCoderDoItAndGoActionId
-		to: coderAddOns) ifNotNil: [ :anAction | anAction priority: 800 ].
+		to: coderAddOns)
+		ifNotNil: [ :anAction | 
+			anAction
+				safeForReadOnlyEditor: true;
+				requiresSelectionInReadOnlyEditor: true;
+				priority: 800 ].
 	(self
 		addContextMenuItemFrom: GtSourceCoderDoItShortcut new
 		group: BrMenuItemGroupConfiguration evaluation
 		withId: nil
-		to: coderAddOns) ifNotNil: [ :anAction | anAction priority: 800 ].
+		to: coderAddOns)
+		ifNotNil: [ :anAction | 
+			anAction
+				safeForReadOnlyEditor: true;
+				requiresSelectionInReadOnlyEditor: true;
+				priority: 800 ].
 	(self
 		addContextMenuItemFrom: GtSourceCoderPrintItShortcut new
 		group: BrMenuItemGroupConfiguration evaluation
@@ -226,7 +245,10 @@ GtPharoSourceCoder >> addImplementorsMenuAddOnsAst: anAst to: coderAddOns from: 
 				shortcut: GtSourceCoderBrowseImplementorsShortcut new
 				requesterObject: aCoderViewModel
 				context: (GtCoderAddOnsBuildContext new documentId: aDocumentId))
-				ifNotNil: [ :anAction | anAction priority: 10 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 10 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
@@ -276,7 +298,11 @@ GtPharoSourceCoder >> addInstanceVariableReferencesMenuAddOnsAst: anAst to: code
 								notifyToolSpawn: (GtClassCoderTool observedClass: definer)
 								withDestination: self spawnDestination
 								requesterObject: aCoderViewModel ]
-						id: nil) ifNotNil: [ :anAction | anAction priority: 12 ] ].
+						id: nil)
+						ifNotNil: [ :anAction | 
+							anAction
+								safeForReadOnlyEditor: true;
+								priority: 12 ] ].
 			(coderAddOns
 				addContextMenuItem: (self
 						createLabel: 'Browse references'
@@ -288,7 +314,10 @@ GtPharoSourceCoder >> addInstanceVariableReferencesMenuAddOnsAst: anAst to: code
 				id: nil
 				shortcutKey: GtSourceCoderBrowseReferencesShortcut new
 						combinationForPlatform gtDisplayString)
-				ifNotNil: [ :anAction | anAction priority: 12 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 12 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
@@ -306,7 +335,10 @@ GtPharoSourceCoder >> addMessageReferencesMenuAddOnsAst: anAst to: coderAddOns f
 				shortcut: GtSourceCoderBrowseReferencesShortcut new
 				requesterObject: aCoderViewModel
 				context: (GtCoderAddOnsBuildContext new documentId: aDocumentId))
-				ifNotNil: [ :anAction | anAction priority: 15 ] ]
+				ifNotNil: [ :anAction | 
+					anAction
+						safeForReadOnlyEditor: true;
+						priority: 15 ] ]
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }

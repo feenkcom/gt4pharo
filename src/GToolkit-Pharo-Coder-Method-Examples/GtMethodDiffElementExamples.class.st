@@ -178,6 +178,73 @@ GtMethodDiffElementExamples >> browseBehaviorInDiffPane [
 ]
 
 { #category : #examples }
+GtMethodDiffElementExamples >> browseImplementorsFromDiffContextMenu [
+	<gtExample>
+	| before after scripter |
+	before := 'foo ^ self yourself'.
+	after := 'foo ^ self class'.
+	scripter := self scripterFrom: before to: after.
+	{GtDiffOldTextId -> #yourself.
+		GtDiffNewTextId -> #class}
+		do: [ :side | 
+			self
+				openContextMenuAt: side value asString
+				inDiffPane: side key
+				in: scripter.
+			scripter
+				assertStep: [ :step | 
+					step
+						exists;
+						onPopover;
+						// GtTextualCoderCopyContextMenuItemId ].
+			scripter
+				assertStep: [ :step | 
+					step
+						notExists;
+						onPopover;
+						// GtSourceCoderDoItAndGoActionId ].
+			scripter
+				checkStep: [ :step | 
+					step
+						onPopover;
+						do: [ :popover | 
+							| items |
+							items := (popover query // GtCoderMenuActionItemElement) result.
+							self assert: items isNotEmpty.
+							self
+								assert: (items
+										allSatisfy: [ :item | item menuModel coderContextMenuAction isSafeForReadOnlyEditor ]).
+							self
+								assert: (items
+										noneSatisfy: [ :item | 
+											| title |
+											title := item menuModel coderContextMenuAction title asString.
+											#('Cut' 'Paste' 'Format' 'Save' 'Rename')
+												anySatisfy: [ :prefix | title beginsWith: prefix ] ]) ] ].
+			scripter
+				clickStep: [ :step | 
+					step
+						onPopover;
+						// GtCoderMenuActionItemElement;
+						@ [ :item | 
+							item menuModel coderContextMenuAction title asString
+								beginsWith: 'Browse implementors' ] ].
+			self
+				assertImplementors: side value
+				from: side key
+				in: scripter ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
 GtMethodDiffElementExamples >> browseImplementorsInBothPanes [
 	<gtExample>
 	| scripter |
@@ -289,6 +356,89 @@ GtMethodDiffElementExamples >> debugDiffSelection [
 ]
 
 { #category : #examples }
+GtMethodDiffElementExamples >> diffContextMenuActionsOptIn [
+	<gtExample>
+	| before after scripter chosen |
+	before := GtPharoMethodCoder forClass: Object source: 'foo ^ self yourself'.
+	after := GtPharoMethodCoder forClass: Object source: 'foo ^ self class'.
+	(before addOns
+		addContextMenuItem: 'Safe fixture action'
+		action: [ chosen := #safe ]
+		id: #safeFixtureAction) safeForReadOnlyEditor: true.
+	before addOns
+		addContextMenuItem: 'Unmarked fixture action'
+		action: [ chosen := #unmarked ]
+		id: #unmarkedFixtureAction.
+	scripter := BlScripter new.
+	scripter
+		extent: 800 @ 400;
+		element: (GtMethodDiffElement onBeforeCoder: before afterCoder: after).
+	self
+		openContextMenuAt: 'yourself'
+		inDiffPane: GtDiffOldTextId
+		in: scripter.
+	scripter
+		assertStep: [ :step | 
+			step
+				notExists;
+				onPopover;
+				// #unmarkedFixtureAction ].
+	scripter
+		clickStep: [ :step | 
+			step
+				onPopover;
+				// #safeFixtureAction ].
+	self assert: chosen equals: #safe.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> diffContextMenuRechecksEvaluationSelection [
+	<gtExample>
+	| source scripter |
+	source := 'foo ^ 40 + 2'.
+	scripter := self scripterFrom: source to: 'foo ^ 40 + 3'.
+	self
+		select: '40 + 2'
+		inDiffPane: GtDiffOldTextId
+		in: scripter.
+	self
+		openContextMenuAt: '40 + 2'
+		inDiffPane: GtDiffOldTextId
+		in: scripter.
+	scripter
+		assertStep: [ :step | 
+			step
+				exists;
+				onPopover;
+				// GtSourceCoderDoItAndGoActionId ].
+	scripter
+		doStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				block: [ :pane | pane deselecter all deselect ] ].
+	scripter
+		clickStep: [ :step | 
+			step
+				onPopover;
+				// GtSourceCoderDoItAndGoActionId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				onScripter;
+				satisfies: [ :aScripter | 
+					aScripter events reversed
+						detectEventOfClass: GtPhlowObjectToSpawn
+						ifFound: [ :event | false ]
+						ifNone: [ true ] ] ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: source
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
 GtMethodDiffElementExamples >> diffPanesOnlyInstallSafeShortcuts [
 	<gtExample>
 	| before after scripter expected |
@@ -379,6 +529,46 @@ GtMethodDiffElementExamples >> evaluateAndInspectDiffSelection [
 								detectEventOfClass: GtPhlowObjectToSpawn
 								ifFound: [ :event | event object = side value ]
 								ifNone: [ false ] ] ] ].
+	self
+		assertPane: GtDiffOldTextId
+		shows: before
+		in: scripter.
+	self
+		assertPane: GtDiffNewTextId
+		shows: after
+		in: scripter.
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> evaluateSelectionFromDiffContextMenu [
+	<gtExample>
+	| before after scripter |
+	before := 'foo ^ 40 + 2'.
+	after := 'foo ^ 40 + 3'.
+	scripter := self scripterFrom: before to: after.
+	self
+		select: '40 + 3'
+		inDiffPane: GtDiffNewTextId
+		in: scripter.
+	self
+		openContextMenuAt: '40 + 3'
+		inDiffPane: GtDiffNewTextId
+		in: scripter.
+	scripter
+		clickStep: [ :step | 
+			step
+				onPopover;
+				// GtSourceCoderDoItAndGoActionId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				onScripter;
+				satisfies: [ :aScripter | 
+					aScripter events reversed
+						detectEventOfClass: GtPhlowObjectToSpawn
+						ifFound: [ :event | event object = 43 ]
+						ifNone: [ false ] ] ].
 	self
 		assertPane: GtDiffOldTextId
 		shows: before
@@ -507,6 +697,26 @@ GtMethodDiffElementExamples >> navigateBetweenChanges [
 				// GtDiffNewTextId ].
 	self assertProgress: '1/2' in: scripter.
 	^ scripter
+]
+
+{ #category : #private }
+GtMethodDiffElementExamples >> openContextMenuAt: aSubstring inDiffPane: anEditorId in: aScripter [
+	| position |
+	aScripter
+		checkStep: [ :step | 
+			step
+				// anEditorId;
+				do: [ :pane | 
+					| offset bounds |
+					offset := (pane text asString findString: aSubstring) - 1
+							+ (aSubstring size // 2).
+					bounds := pane children first globalCursorBoundsForIndex: offset.
+					position := pane globalPointToLocal: bounds center ] ].
+	aScripter
+		secondaryClickStep: [ :step | 
+			step
+				// anEditorId;
+				localPosition: position ]
 ]
 
 { #category : #examples }
