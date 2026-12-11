@@ -4,10 +4,22 @@ Class {
 	#instVars : [
 		'evaluationPrinter',
 		'searchAptitude',
-		'evaluationHighlighter'
+		'evaluationHighlighter',
+		'contextMenuAptitude',
+		'menuItemsElementFuture'
 	],
 	#category : #'GToolkit-Pharo-Coder-Method-UI-Coder - Diff'
 }
+
+{ #category : #testing }
+GtMethodDiffPaneElement >> allowsContextMenuAction: anAction [
+	| viewModel |
+	viewModel := self textualCoderViewModel ifNil: [ ^ false ].
+	^ (anAction isKindOf: GtCoderContextMenuAction)
+		and: [ anAction isSafeForReadOnlyEditor
+				and: [ anAction requiresSelectionInReadOnlyEditor not
+						or: [ viewModel selection isEmpty not ] ] ]
+]
 
 { #category : #private }
 GtMethodDiffPaneElement >> clearEvaluationFeedback [
@@ -20,6 +32,7 @@ GtMethodDiffPaneElement >> clearEvaluationFeedback [
 { #category : #accessing }
 GtMethodDiffPaneElement >> coderViewModel: aViewModel [
 	self editor model: aViewModel.
+	aViewModel sourceText isEmpty ifFalse: [ self installContextMenu ].
 	(aViewModel shortcuts
 		anySatisfy: [ :shortcut | shortcut isKindOf: GtSourceCoderSearchTextShortcut ])
 		ifTrue: [ searchAptitude := BrGlamorousEditorSearchTextAptitude new.
@@ -49,6 +62,25 @@ GtMethodDiffPaneElement >> coderViewModel: aViewModel [
 			to: self
 ]
 
+{ #category : #private }
+GtMethodDiffPaneElement >> createContextMenu [
+	| menu viewModel |
+	menu := BrMenuItems new beGroupedElementType.
+	viewModel := self textualCoderViewModel ifNil: [ ^ menu ].
+	viewModel
+		cursors: self editor cursors from: self;
+		selection: self editor selection from: self.
+	menuItemsElementFuture
+		future: ((viewModel
+				contextMenuItemsFutureFor: self
+				selecting: [ :action | self allowsContextMenuAction: action ])
+				map: [ :items | 
+					{viewModel.
+						menu.
+						items} ]).
+	^ menu
+]
+
 { #category : #actions }
 GtMethodDiffPaneElement >> debugWithCoderViewModel: aViewModel [
 	^ aViewModel debugOnFailDo: [ nil ]
@@ -63,6 +95,24 @@ GtMethodDiffPaneElement >> initialize [
 		do: [ :event | 
 			self editor model
 				ifNotNil: [ :viewModel | viewModel selection: event selection from: self ] ]
+]
+
+{ #category : #initialization }
+GtMethodDiffPaneElement >> installContextMenu [
+	menuItemsElementFuture
+		ifNil: [ menuItemsElementFuture := (BrAsyncElementFuture on: self)
+					executionConfiguration: GtSingleCoderViewModel methodAddOnsExecutionConfiguration;
+					whenSuccess: [ :pane :result | 
+						pane textualCoderViewModel == result first
+							ifTrue: [ result second items: result third ] ];
+					whenError: [ :pane :error | error emit ].
+			self
+				addEventFilter: (BlEventHandler
+						on: BlMouseUpEvent
+						do: [ :event | self onContextMenuMouseUp: event ]) ].
+	contextMenuAptitude := (BrGlamorousWithExplicitContextMenuAptitude
+			menu: [ self createContextMenu ]) withoutMouseEventHandler.
+	self addAptitude: contextMenuAptitude
 ]
 
 { #category : #'private - event handling' }
@@ -109,6 +159,27 @@ GtMethodDiffPaneElement >> onCoderSelectionChanged: anAnnouncement [
 ]
 
 { #category : #'private - event handling' }
+GtMethodDiffPaneElement >> onContextMenuMouseUp: anEvent [
+	| targetEditor position |
+	(contextMenuAptitude isNil or: [ anEvent secondaryButtonPressed not ])
+		ifTrue: [ ^ self ].
+	targetEditor := anEvent target
+			withAllParentsDetect: [ :each | each isKindOf: BrEditorElement ]
+			ifFound: #yourself
+			ifNone: [ nil ].
+	targetEditor == self ifFalse: [ ^ self ].
+	position := self editor navigator
+			findTextIndexAtScreenPosition: anEvent localPosition
+			ifAbsent: [ nil ].
+	position
+		ifNotNil: [ (self editor selection containsIndex: position)
+				ifFalse: [ self editor deselecter all deselect.
+					self editor moveCursorTo: position ] ].
+	anEvent consumed: true.
+	contextMenuAptitude showDueTo: anEvent
+]
+
+{ #category : #'private - event handling' }
 GtMethodDiffPaneElement >> onEvaluationStatusChanged: anAnnouncement [
 	| viewModel status |
 	viewModel := anAnnouncement textualCoderViewModel.
@@ -145,6 +216,7 @@ GtMethodDiffPaneElement >> onSearchRequested: anAnnouncement [
 GtMethodDiffPaneElement >> releaseCoderViewModel [
 	self editor model
 		ifNotNil: [ :viewModel | 
+			self releaseContextMenu.
 			viewModel unsubscribe: self.
 			viewModel coderModel announcer unsubscribe: self.
 			self editor
@@ -154,6 +226,14 @@ GtMethodDiffPaneElement >> releaseCoderViewModel [
 			searchAptitude
 				ifNotNil: [ self removeAptitude: searchAptitude.
 					searchAptitude := nil ] ]
+]
+
+{ #category : #private }
+GtMethodDiffPaneElement >> releaseContextMenu [
+	contextMenuAptitude
+		ifNotNil: [ contextMenuAptitude hide.
+			self removeAptitude: contextMenuAptitude.
+			contextMenuAptitude := nil ]
 ]
 
 { #category : #private }
@@ -173,6 +253,11 @@ GtMethodDiffPaneElement >> showEvaluationError: aMessage at: anIndex openOnFirst
 	shouldOpen
 		ifTrue: [ self
 				scrollToPosition: (text asString lineNumberCorrespondingToIndex: (position max: 1)) ]
+]
+
+{ #category : #accessing }
+GtMethodDiffPaneElement >> textualCoderViewModel [
+	^ self editor model
 ]
 
 { #category : #'private - event handling' }
