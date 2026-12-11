@@ -273,11 +273,13 @@ GtPharoSourceCoder >> primitiveCompile: aSourceString inContext: aGtPharoSourceC
 { #category : #'private - actions' }
 GtPharoSourceCoder >> primitiveDebug: aSourceString inContext: aGtPharoSourceCoderEvaluationContext onFailDo: anEvaluationFailBlock [
 	| aCompiledMethodToDebug |
-	aCompiledMethodToDebug := self
-			primitiveCompile: aSourceString
-			inContext: aGtPharoSourceCoderEvaluationContext
-			onFailDo: [ ^ anEvaluationFailBlock value ].
-
+	(self
+		handleCompilerErrorsDuring: [ aCompiledMethodToDebug := self
+					primitiveCompile: aSourceString
+					inContext: aGtPharoSourceCoderEvaluationContext
+					onFailDo: [ ^ anEvaluationFailBlock value ] ]
+		inContext: aGtPharoSourceCoderEvaluationContext)
+		ifFalse: [ ^ anEvaluationFailBlock value ].
 	self class
 		debug: aCompiledMethodToDebug
 		receiver: aGtPharoSourceCoderEvaluationContext receiverObject
