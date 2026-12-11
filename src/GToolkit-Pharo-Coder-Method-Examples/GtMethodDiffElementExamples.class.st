@@ -757,15 +757,17 @@ GtMethodDiffElementExamples >> runtimeErrorFromPlayInDiffPane [
 			step
 				// GtDiffOldTextId;
 				block: [ :pane | 
-					| keyEvent |
+					| keyEvent failure exception |
 					keyEvent := BlShortcutEvent new currentTarget: pane.
-					[ GtSourceCoderPlayShortcut new performDueTo: keyEvent ]
-						on: GtCoderEvaluationUnhandledError
-						do: [ :failure | 
-							| exception |
-							exception := failure exception.
-							debugSession := GtDebugSession forExceptionFromExampleFor: exception.
-							failure requesterObject
+					debugSession := GtDebugSessionCreationExamples new
+							forkedDebugSessionOn: [ GtSourceCoderPlayShortcut new performDueTo: keyEvent ]
+							withException: GtCoderEvaluationUnhandledError.
+					self assert: debugSession notNil.
+					failure := debugSession exception.
+					exception := failure exception.
+					debugSession exception: exception.
+					self
+						assert: (failure requesterObject
 								notifyShowDebuggerRequest: debugSession
 								dueTo: exception
 								sourceString: failure sourceString
@@ -775,9 +777,7 @@ GtMethodDiffElementExamples >> runtimeErrorFromPlayInDiffPane [
 										evaluatedCode: failure evaluatedCode;
 										sourceString: failure sourceString;
 										sourceInterval: failure sourceInterval;
-										sourceCoder: failure sourceCoder).
-							failure return: nil ] ] ].
-	self assert: debugSession notNil.
+										sourceCoder: failure sourceCoder)) ] ].
 	scripter
 		assertStep: [ :step | 
 			step
