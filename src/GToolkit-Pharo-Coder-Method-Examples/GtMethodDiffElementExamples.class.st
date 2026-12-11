@@ -1239,6 +1239,88 @@ GtMethodDiffElementExamples >> syntaxErrorThenPlayInDiffPane [
 ]
 
 { #category : #examples }
+GtMethodDiffElementExamples >> tokenHighlightsStayWithinInsertedLine [
+	<gtExample>
+	| before after diff scripter |
+	before := 'foo
+		self foo.
+		self baz'.
+	after := 'foo
+		self foo.
+		self bar.
+		self baz'.
+	diff := GtMethodDiffElement
+			forClass: Object
+			from: before
+			to: after
+			using: GtSmaCCDiffSplitter forPharo.
+	scripter := BlScripter new
+			extent: 800 @ 400;
+			element: diff;
+			yourself.
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffNewTextId;
+				do: [ :editor | 
+					| text highlighted start outlinedRanges |
+					text := editor text.
+					start := text asString findString: 'self bar.'.
+					highlighted := (1 to: text size)
+							select: [ :index | 
+								(text attributesAt: index)
+									anySatisfy: [ :attribute | attribute isKindOf: GtDiffTextHighlightAttribute ] ].
+					self
+						assert: (highlighted collect: [ :index | index - start ]) asArray
+						equals: #(0 1 2 3 5 6 7 8).
+					outlinedRanges := (diff instVarNamed: 'syncScrollRanges') ranges
+							select: #isDifference.
+					self
+						assert: (outlinedRanges
+								collect: [ :range | 
+									{range rightFirst.
+										range rightLast} ]) asArray
+						equals: #(#(2 3)) ] ].
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> tokenHighlightsWhitespaceInMultilineString [
+	<gtExample>
+	| before after scripter |
+	before := 'foo
+		self foo: ''.
+		This is some text
+		self baz'''.
+	after := before copyReplaceAll: 'some text' with: 'some  text'.
+	scripter := BlScripter new
+			extent: 800 @ 400;
+			element: (GtMethodDiffElement
+					forClass: Object
+					from: before
+					to: after
+					using: GtSmaCCDiffSplitter forPharo);
+			yourself.
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffNewTextId;
+				do: [ :editor | 
+					| text whitespaceStart highlighted |
+					text := editor text.
+					whitespaceStart := (text asString findString: 'some  text') + 'some' size.
+					highlighted := (1 to: text size)
+							select: [ :index | 
+								(text attributesAt: index)
+									anySatisfy: [ :attribute | attribute isKindOf: GtDiffTextHighlightAttribute ] ].
+					self
+						assert: highlighted asArray
+						equals: {whitespaceStart.
+								whitespaceStart + 1} ] ].
+	^ scripter
+]
+
+{ #category : #examples }
 GtMethodDiffElementExamples >> undeclaredVariableMarkerPrecedesName [
 	<gtExample>
 	| variable scripter |
