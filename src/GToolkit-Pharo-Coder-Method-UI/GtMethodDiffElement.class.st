@@ -37,7 +37,7 @@ GtMethodDiffElement class >> onBeforeCoder: aBeforeCoder afterCoder: anAfterCode
 	change := GtDiffBuilder
 			computeDifferencesFrom: beforeText asString
 			to: afterText asString
-			using: aSplitter.
+			aligningLinesUsing: aSplitter.
 	^ (self onChange: change)
 		leftStyler: (GtFromTextStyler new sourceText: beforeText);
 		rightStyler: (GtFromTextStyler new sourceText: afterText);
