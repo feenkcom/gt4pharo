@@ -19,6 +19,22 @@ GtMethodDiffElement class >> forClass: aBehavior from: beforeSource to: afterSou
 		using: aSplitter
 ]
 
+{ #category : #private }
+GtMethodDiffElement class >> isInImageSource: aString forCoder: aCoder [
+	| behavior compiledMethod imageSource |
+	(aCoder isKindOf: GtPharoMethodCoder) ifFalse: [ ^ false ].
+	behavior := aCoder methodBehavior
+			realBehaviorDo: [ :aBehavior | aBehavior ]
+			ifAbsent: [ ^ false ].
+	behavior isObsolete ifTrue: [ ^ false ].
+	compiledMethod := behavior
+			compiledMethodAt: aCoder currentSelector
+			ifAbsent: [ ^ false ].
+	imageSource := compiledMethod sourceCode.
+	^ aString = imageSource
+		or: [ (self sourceWithoutProtocolHeader: aString) = imageSource ]
+]
+
 { #category : #'instance creation' }
 GtMethodDiffElement class >> onBeforeCoder: aBeforeCoder afterCoder: anAfterCoder [
 	^ self
@@ -46,6 +62,17 @@ GtMethodDiffElement class >> onBeforeCoder: aBeforeCoder afterCoder: anAfterCode
 ]
 
 { #category : #private }
+GtMethodDiffElement class >> sourceWithoutProtocolHeader: source [
+	(source beginsWith: '"protocol: ') ifFalse: [ ^ source ].
+	source
+		lineIndicesDo: [ :start :last :end | 
+			^ (last < end and: [ (source at: last) = $" ])
+				ifTrue: [ source allButFirst: end ]
+				ifFalse: [ source ] ].
+	^ source
+]
+
+{ #category : #private }
 GtMethodDiffElement class >> styledTextFor: aViewModel [
 	| sourceText |
 	sourceText := aViewModel sourceText.
@@ -55,9 +82,13 @@ GtMethodDiffElement class >> styledTextFor: aViewModel [
 
 { #category : #private }
 GtMethodDiffElement class >> viewModelFor: aCoder [
-	| viewModel addOns |
+	| viewModel sourceText addOns |
 	viewModel := aCoder asCoderViewModel.
-	viewModel sourceText isEmpty ifTrue: [ ^ viewModel ].
+	sourceText := viewModel sourceText.
+	viewModel
+		allowsFixItActions: (sourceText isNotEmpty
+				and: [ self isInImageSource: sourceText asString forCoder: aCoder ]).
+	sourceText isEmpty ifTrue: [ ^ viewModel ].
 	addOns := viewModel addOns wait.
 	viewModel
 		stylers: addOns stylers;
