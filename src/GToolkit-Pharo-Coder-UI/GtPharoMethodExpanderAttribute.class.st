@@ -10,23 +10,6 @@ Class {
 }
 
 { #category : #'instance creation' }
-GtPharoMethodExpanderAttribute class >> embeddedMethodElementFor: aViewModel expanderId: anId [
-	| coderElement |
-	coderElement := aViewModel asElement.
-	coderElement
-		id: (anId isIndexed
-				ifTrue: [ GtPharoEmbeddedMethodId indexed: anId index ]
-				ifFalse: [ GtPharoEmbeddedMethodId ]).
-	coderElement
-		margin: (BlInsets
-				top: 3
-				right: 10
-				bottom: 10
-				left: 10).
-	^ coderElement
-]
-
-{ #category : #'instance creation' }
 GtPharoMethodExpanderAttribute class >> forClass: aClass andSelector: aSymbol [
 	^ self new
 		forClass: aClass andSelector: aSymbol;
@@ -54,7 +37,9 @@ GtPharoMethodExpanderAttribute >> buildMethodCoder [
 	coder subscribeToSystem.
 	viewModel := coder asCoderViewModel.
 	self configureViewModel: viewModel andCoder: coder.
-	^ self class embeddedMethodElementFor: viewModel expanderId: self id
+	^ GtExpandableMethodCoderElement
+		embeddedElementFor: viewModel
+		id: (GtPharoEmbeddedMethodId forExpanderId: self id)
 ]
 
 { #category : #accessing }

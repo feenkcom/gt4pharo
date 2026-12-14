@@ -13,7 +13,7 @@ GtMethodDiffElement class >> coderForClass: aBehavior source: aString selfSendSo
 	aSourceLookup ifNil: [ ^ coder ].
 	coder
 		attributeNamed: #selfSendExpanderProvider
-		put: [ :aSelector :liveExpander | 
+		put: [ :aSelector :liveExpander :embeddedIdFor | 
 			| source attribute |
 			source := aSourceLookup value: aSelector.
 			source
@@ -28,7 +28,7 @@ GtMethodDiffElement class >> coderForClass: aBehavior source: aString selfSendSo
 												selfSendSource: aSourceLookup)
 										selector: aSelector
 										behavior: aBehavior
-										expanderId: attribute id ].
+										embeddedId: (embeddedIdFor value: attribute id) ].
 							attribute ] ] ].
 	^ coder
 ]
@@ -49,7 +49,7 @@ GtMethodDiffElement class >> forClass: aBehavior from: beforeSource to: afterSou
 ]
 
 { #category : #private }
-GtMethodDiffElement class >> historicalMethodPaneFor: aCoder selector: aSelector behavior: aBehavior expanderId: anId [
+GtMethodDiffElement class >> historicalMethodPaneFor: aCoder selector: aSelector behavior: aBehavior embeddedId: anEmbeddedId [
 	| canSave viewModel coderElement editor |
 	canSave := aBehavior notNil and: [ aBehavior isObsolete not ].
 	viewModel := canSave
@@ -62,9 +62,9 @@ GtMethodDiffElement class >> historicalMethodPaneFor: aCoder selector: aSelector
 					contextualBehavior: aBehavior;
 					yourself ]
 			ifFalse: [ GtMethodDiffHistoricalCoderViewModel new coder: aCoder ].
-	coderElement := GtPharoMethodExpanderAttribute
-			embeddedMethodElementFor: viewModel
-			expanderId: anId.
+	coderElement := GtExpandableMethodCoderElement
+			embeddedElementFor: viewModel
+			id: anEmbeddedId.
 	editor := (coderElement query // GtSourceCoderEditorInnerId) anyOne.
 	canSave
 		ifTrue: [ editor isReadOnly ifTrue: [ editor beMode: BrTextEditorEditableCodeMode new ] ]

@@ -671,7 +671,7 @@ GtMethodDiffElementExamples >> historicalExpansionSavesOnTheClassSide [
 						historicalMethodPaneFor: coder
 						selector: selector
 						behavior: behavior
-						expanderId: (GtPharoMethodExpanderId indexed: 1).
+						embeddedId: (GtPharoEmbeddedMethodId indexed: 1).
 				self assert: element textualCoderViewModel save.
 				self assert: (target includesSelector: selector) not.
 				restoredProtocol

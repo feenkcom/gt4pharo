@@ -88,7 +88,8 @@ GtPharoMethodExpanderStyler >> visitMessage: aMessage [
 			ifNotNil: [ :aProvider | 
 				aProvider
 					value: aMessage selector
-					value: [ self liveExpanderFor: aMessage receiver: receiver ] ].
+					value: [ self liveExpanderFor: aMessage receiver: receiver ]
+					value: [ :anId | GtPharoEmbeddedMethodId forExpanderId: anId ] ].
 	attribute ifNil: [ ^ self ].
 	attribute id: (GtPharoMethodExpanderId indexed: self nextIndex).
 	position := aMessage selectorParts last stopPosition.
