@@ -581,6 +581,53 @@ GtMethodDiffElementExamples >> evaluateSelectionFromDiffContextMenu [
 ]
 
 { #category : #examples }
+GtMethodDiffElementExamples >> fixItActionsOnlyForInImageSource [
+	<gtExample>
+	| method currentSource historicalSource inImageSource scripter |
+	method := GtMethodAdviceExampleRunner class >> #newExampleMethod.
+	currentSource := method sourceCode.
+	historicalSource := currentSource copyReplaceAll: 'add: 1' with: 'add: 5'.
+	inImageSource := '"protocol: ' , method protocolName , '"' , String cr
+			, currentSource.
+	scripter := BlScripter new
+			extent: 800 @ 400;
+			element: (GtMethodDiffElement
+					forClass: method methodClass
+					from: historicalSource
+					to: inImageSource);
+			yourself.
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffOldTextId;
+				do: [ :pane | 
+					| start attributes |
+					self assert: pane textualCoderViewModel allowsFixItActions not.
+					start := pane text asString findString: 'add: 5'.
+					self assert: start > 0.
+					attributes := pane text attributesAt: start + 3.
+					self
+						assert: (attributes anySatisfy: [ :each | each isKindOf: GtFixItAttribute ]) not.
+					self
+						assert: (attributes anySatisfy: [ :each | each isKindOf: GtFixItMarkerAttribute ]) not.
+					self
+						assert: (attributes anySatisfy: [ :each | each isKindOf: BlTextHighlightAttribute ]) ] ].
+	scripter
+		checkStep: [ :step | 
+			step
+				// GtDiffNewTextId;
+				do: [ :pane | 
+					| start attributes |
+					self assert: pane textualCoderViewModel allowsFixItActions.
+					start := pane text asString findString: 'add: 1'.
+					self assert: start > 0.
+					attributes := pane text attributesAt: start + 3.
+					self
+						assert: (attributes anySatisfy: [ :each | each isKindOf: GtFixItAttribute ]) ] ].
+	^ scripter
+]
+
+{ #category : #examples }
 GtMethodDiffElementExamples >> foldNoiseInReadOnlyDiffPane [
 	<gtExample>
 	| method source scripter wasFolded |

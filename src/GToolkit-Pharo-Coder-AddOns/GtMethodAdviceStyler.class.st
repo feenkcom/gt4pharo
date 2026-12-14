@@ -52,6 +52,11 @@ GtMethodAdviceStyler >> advices: aCollection [
 ]
 
 { #category : #accessing }
+GtMethodAdviceStyler >> allowsFixItActions [
+	^ self coderViewModel allowsFixItActions
+]
+
+{ #category : #accessing }
 GtMethodAdviceStyler >> behavior [
 	^ self coderViewModel
 		ifSelfObject: [ :obj | 
