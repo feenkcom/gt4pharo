@@ -10,6 +10,23 @@ Class {
 }
 
 { #category : #'instance creation' }
+GtPharoMethodExpanderAttribute class >> embeddedMethodElementFor: aViewModel expanderId: anId [
+	| coderElement |
+	coderElement := aViewModel asElement.
+	coderElement
+		id: (anId isIndexed
+				ifTrue: [ GtPharoEmbeddedMethodId indexed: anId index ]
+				ifFalse: [ GtPharoEmbeddedMethodId ]).
+	coderElement
+		margin: (BlInsets
+				top: 3
+				right: 10
+				bottom: 10
+				left: 10).
+	^ coderElement
+]
+
+{ #category : #'instance creation' }
 GtPharoMethodExpanderAttribute class >> forClass: aClass andSelector: aSymbol [
 	^ self new
 		forClass: aClass andSelector: aSymbol;
@@ -30,27 +47,14 @@ GtPharoMethodExpanderAttribute >> argumentBindingsBuilder: anObject [
 
 { #category : #private }
 GtPharoMethodExpanderAttribute >> buildMethodCoder [
-	| editorElement coder method viewModel |
+	| coder method viewModel |
 	(method := self compiledMethod) ifNil: [ ^ BlElement new ].
 	self prepareConfigurationBuilder.
 	coder := self createCoderForMethod: method.
 	coder subscribeToSystem.
 	viewModel := coder asCoderViewModel.
 	self configureViewModel: viewModel andCoder: coder.
-
-	editorElement := viewModel asElement.
-
-	self id isIndexed
-		ifTrue: [ editorElement id: (GtPharoEmbeddedMethodId indexed: self id index) ]
-		ifFalse: [ editorElement id: GtPharoEmbeddedMethodId ].
-
-	editorElement
-		margin: (BlInsets
-				top: 3
-				right: 10
-				bottom: 10
-				left: 10).
-	^ editorElement
+	^ self class embeddedMethodElementFor: viewModel expanderId: self id
 ]
 
 { #category : #accessing }
