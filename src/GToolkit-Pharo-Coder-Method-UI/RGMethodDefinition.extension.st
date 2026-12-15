@@ -31,3 +31,18 @@ RGMethodDefinition >> gtDefaultInspectorTool [
 		addTool: (GtMethodDefinitionPhlowTool forMethodDefinition: self);
 		addTool: super gtDefaultInspectorTool
 ]
+
+{ #category : #'*GToolkit-Pharo-Coder-Method-UI' }
+RGMethodDefinition >> gtSourceFor: aView [
+	<gtView>
+	<gtToolView>
+	
+	^ aView explicit
+		title: 'Source';
+		priority: 5;
+		stencil: [ 
+			self asGtPharoMethodCoder asExpandedOnlyElement vFitContentLimited ];
+		actionButtonIcon: BrGlamorousVectorIcons browse
+			tooltip: 'Browse method'
+			action: [ :aButton | aButton phlow spawnTool: (GtMethodCoderTool compiledMethod: self method) ]
+]
