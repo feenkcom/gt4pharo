@@ -7,9 +7,7 @@ Class {
 { #category : #'instance creation' }
 GtMethodDiffElement class >> coderForClass: aBehavior source: aString selfSendSource: aSourceLookup [
 	| coder |
-	coder := GtPharoMethodCoder
-			forClass: (aBehavior ifNil: [ UndefinedObject ])
-			source: aString.
+	coder := GtPharoMethodCoder forClass: aBehavior source: aString.
 	aSourceLookup ifNil: [ ^ coder ].
 	coder
 		attributeNamed: #selfSendExpanderProvider
@@ -73,16 +71,21 @@ GtMethodDiffElement class >> historicalMethodPaneFor: aCoder selector: aSelector
 ]
 
 { #category : #private }
-GtMethodDiffElement class >> isInImageSource: aString forCoder: aCoder [
-	| behavior compiledMethod imageSource |
-	(aCoder isKindOf: GtPharoMethodCoder) ifFalse: [ ^ false ].
+GtMethodDiffElement class >> inImageMethodForCoder: aCoder [
+	| behavior |
+	(aCoder isKindOf: GtPharoMethodCoder) ifFalse: [ ^ nil ].
 	behavior := aCoder methodBehavior
 			realBehaviorDo: [ :aBehavior | aBehavior ]
-			ifAbsent: [ ^ false ].
-	behavior isObsolete ifTrue: [ ^ false ].
-	compiledMethod := behavior
-			compiledMethodAt: aCoder currentSelector
-			ifAbsent: [ ^ false ].
+			ifAbsent: [ ^ nil ].
+	behavior isObsolete ifTrue: [ ^ nil ].
+	^ behavior compiledMethodAt: aCoder currentSelector ifAbsent: [ nil ]
+]
+
+{ #category : #private }
+GtMethodDiffElement class >> isInImageSource: aString forCoder: aCoder [
+	| compiledMethod imageSource |
+	compiledMethod := self inImageMethodForCoder: aCoder.
+	compiledMethod ifNil: [ ^ false ].
 	imageSource := compiledMethod sourceCode.
 	^ aString = imageSource
 		or: [ (self sourceWithoutProtocolHeader: aString) = imageSource ]
@@ -182,6 +185,18 @@ GtMethodDiffElement >> beforeViewModel: aBeforeViewModel afterViewModel: anAfter
 					to: self ]
 ]
 
+{ #category : #private }
+GtMethodDiffElement >> browseMethodIn: aPane onClick: anEvent [
+	| viewModel method |
+	viewModel := aPane textualCoderViewModel.
+	viewModel ifNil: [ ^ self ].
+	viewModel sourceText isEmpty ifTrue: [ ^ self ].
+	method := self class inImageMethodForCoder: viewModel coderModel.
+	method ifNil: [ ^ self ].
+	anEvent consumed: true.
+	aPane phlow spawnTool: (GtMethodCoderTool compiledMethod: method)
+]
+
 { #category : #accessing }
 GtMethodDiffElement >> change: aCompositeDiffChange [
 	self releaseCoderPanes.
@@ -192,6 +207,17 @@ GtMethodDiffElement >> change: aCompositeDiffChange [
 GtMethodDiffElement >> diff: aDiffBuilder [
 	self releaseCoderPanes.
 	super diff: aDiffBuilder
+]
+
+{ #category : #initialization }
+GtMethodDiffElement >> initialize [
+	super initialize.
+	leftLabelElement
+		when: BlClickEvent
+		do: [ :event | self browseMethodIn: leftElement onClick: event ].
+	rightLabelElement
+		when: BlClickEvent
+		do: [ :event | self browseMethodIn: rightElement onClick: event ]
 ]
 
 { #category : #initialization }

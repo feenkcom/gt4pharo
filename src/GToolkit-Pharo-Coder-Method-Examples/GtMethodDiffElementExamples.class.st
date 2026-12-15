@@ -739,6 +739,77 @@ GtMethodDiffElementExamples >> instrumentationFolderIn: aPane [
 ]
 
 { #category : #examples }
+GtMethodDiffElementExamples >> labelsOpenCurrentMethods [
+	<gtExample>
+	| before after diff scripter tools |
+	before := GtPharoDummyOneObject >> #number.
+	after := GtPharoDummyTwoObject class >> #sum21Reference.
+	diff := GtMethodDiffElement
+			onBeforeCoder: (GtPharoMethodCoder forClass: before methodClass source: 'number ^ 42')
+			afterCoder: (GtPharoMethodCoder forClass: after methodClass source: after sourceCode).
+	diff
+		fromLabel: 'Before';
+		toLabel: 'After'.
+	tools := OrderedCollection new.
+	diff
+		when: GtPhlowObjectToSpawn
+		do: [ :event | 
+			tools add: event tool.
+			event consumed: true ].
+	scripter := BlScripter new element: diff.
+	scripter clickStep: [ :step | step // GtDiffOldLabelId ].
+	scripter clickStep: [ :step | step // GtDiffNewLabelId ].
+	self assert: tools size equals: 2.
+	self assert: (tools allSatisfy: [ :tool | tool isKindOf: GtMethodCoderTool ]).
+	self
+		assert: (tools collect: #compiledMethod) asArray
+		equals: {before.
+				after}.
+	tools
+		do: [ :tool | 
+			| coderScripter |
+			coderScripter := BlScripter new element: tool asElement.
+			coderScripter
+				checkStep: [ :step | 
+					step
+						label: 'Check that the current method is expanded in the coder';
+						// GtExpandableMethodCoderElement;
+						@ [ :element | 
+							element isExpanded
+								and: [ element textualCoderViewModel compiledMethod == tool compiledMethod ] ];
+						exists ] ].
+	^ scripter
+]
+
+{ #category : #examples }
+GtMethodDiffElementExamples >> labelsWithoutCurrentMethodsDoNothing [
+	<gtExample>
+	| diff scripter spawned |
+	diff := GtMethodDiffElement
+			onBeforeCoder: (GtMethodDiffElement
+					coderForClass: nil
+					source: 'isNil ^ true'
+					selfSendSource: nil)
+			afterCoder: (GtPharoMethodCoder
+					forClass: Object
+					source: 'gtMissingDiffLabelExampleMethod ^ 42').
+	diff
+		fromLabel: 'Before';
+		toLabel: 'After'.
+	spawned := false.
+	diff
+		when: GtPhlowObjectToSpawn
+		do: [ :event | 
+			spawned := true.
+			event consumed: true ].
+	scripter := BlScripter new element: diff.
+	scripter clickStep: [ :step | step // GtDiffOldLabelId ].
+	scripter clickStep: [ :step | step // GtDiffNewLabelId ].
+	self assert: spawned not.
+	^ scripter
+]
+
+{ #category : #examples }
 GtMethodDiffElementExamples >> navigateBetweenChanges [
 	<gtExample>
 	| beforeLines afterLines before after scripter |
