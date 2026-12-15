@@ -11,3 +11,10 @@ RGMethodDefinition >> asBrMenuWithSelfObjectHolder: aSelfObjectHolder [
 		forMethod: self compiledMethod;
 		selfObjectHolder: aSelfObjectHolder
 ]
+
+{ #category : #'*GToolkit-Pharo-Coder-Method-UI' }
+RGMethodDefinition >> gtDefaultInspectorTool [
+	^ GtPhlowCompositeTool new
+		addTool: (GtMethodDefinitionPhlowTool forMethodDefinition: self);
+		addTool: super gtDefaultInspectorTool
+]

@@ -1344,6 +1344,16 @@ GtPharoMethodCoder >> gtViewAddOnFor: anAST into: coderAddOns viewModel: aGtPhar
 ]
 
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
+GtPharoMethodCoder >> gtViewStylerAddOnFor: anAST into: coderAddOns viewModel: aGtPharoSourceCoderViewModel [
+	<gtAstCoderAddOns: 10>
+	| styler |
+	styler := aGtPharoSourceCoderViewModel selfObject
+			ifNotNil: [ :obj | GtViewStyler new receiver: obj ]
+			ifNil: [ GtViewStyler new receiverClass: self behavior ].
+	coderAddOns addStyler: styler
+]
+
+{ #category : #'*GToolkit-Pharo-Coder-AddOns' }
 GtPharoMethodCoder >> highlighter [
 	<return: #GtSourceReferenceHighlighter>
 
