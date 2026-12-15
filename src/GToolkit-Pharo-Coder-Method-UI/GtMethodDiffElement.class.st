@@ -5,6 +5,35 @@ Class {
 }
 
 { #category : #'instance creation' }
+GtMethodDiffElement class >> coderForClass: aBehavior source: aString selfSendSource: aSourceLookup [
+	| coder |
+	coder := GtPharoMethodCoder
+			forClass: (aBehavior ifNil: [ UndefinedObject ])
+			source: aString.
+	aSourceLookup ifNil: [ ^ coder ].
+	coder
+		attributeNamed: #selfSendExpanderProvider
+		put: [ :aSelector :liveExpander :embeddedIdFor | 
+			| source attribute |
+			source := aSourceLookup value: aSelector.
+			source
+				ifNil: [ liveExpander value ]
+				ifNotNil: [ source
+						ifNotEmpty: [ attribute := BrGlamorousTriangleExpanderTextAttributeV2 new.
+							attribute
+								stencil: [ self
+										historicalMethodPaneFor: (self
+												coderForClass: aBehavior
+												source: source
+												selfSendSource: aSourceLookup)
+										selector: aSelector
+										behavior: aBehavior
+										embeddedId: (embeddedIdFor value: attribute id) ].
+							attribute ] ] ].
+	^ coder
+]
+
+{ #category : #'instance creation' }
 GtMethodDiffElement class >> forClass: aBehavior from: beforeSource to: afterSource [
 	^ self
 		onBeforeCoder: (GtPharoMethodCoder forClass: aBehavior source: beforeSource)
@@ -17,6 +46,46 @@ GtMethodDiffElement class >> forClass: aBehavior from: beforeSource to: afterSou
 		onBeforeCoder: (GtPharoMethodCoder forClass: aBehavior source: beforeSource)
 		afterCoder: (GtPharoMethodCoder forClass: aBehavior source: afterSource)
 		using: aSplitter
+]
+
+{ #category : #private }
+GtMethodDiffElement class >> historicalMethodPaneFor: aCoder selector: aSelector behavior: aBehavior embeddedId: anEmbeddedId [
+	| canSave viewModel coderElement editor |
+	canSave := aBehavior notNil and: [ aBehavior isObsolete not ].
+	viewModel := canSave
+			ifTrue: [ (aBehavior compiledMethodAt: aSelector ifAbsent: [ nil ])
+					ifNotNil: [ :method | 
+						aCoder
+							selector: aSelector;
+							protocol: method protocolName ].
+				aCoder asCoderViewModel
+					contextualBehavior: aBehavior;
+					yourself ]
+			ifFalse: [ GtMethodDiffHistoricalCoderViewModel new coder: aCoder ].
+	coderElement := GtExpandableMethodCoderElement
+			embeddedElementFor: viewModel
+			id: anEmbeddedId.
+	editor := (coderElement query // GtSourceCoderEditorInnerId) anyOne.
+	canSave
+		ifTrue: [ editor isReadOnly ifTrue: [ editor beMode: BrTextEditorEditableCodeMode new ] ]
+		ifFalse: [ editor beReadOnlyWithSelection ].
+	^ coderElement
+]
+
+{ #category : #private }
+GtMethodDiffElement class >> isInImageSource: aString forCoder: aCoder [
+	| behavior compiledMethod imageSource |
+	(aCoder isKindOf: GtPharoMethodCoder) ifFalse: [ ^ false ].
+	behavior := aCoder methodBehavior
+			realBehaviorDo: [ :aBehavior | aBehavior ]
+			ifAbsent: [ ^ false ].
+	behavior isObsolete ifTrue: [ ^ false ].
+	compiledMethod := behavior
+			compiledMethodAt: aCoder currentSelector
+			ifAbsent: [ ^ false ].
+	imageSource := compiledMethod sourceCode.
+	^ aString = imageSource
+		or: [ (self sourceWithoutProtocolHeader: aString) = imageSource ]
 ]
 
 { #category : #'instance creation' }
@@ -46,6 +115,17 @@ GtMethodDiffElement class >> onBeforeCoder: aBeforeCoder afterCoder: anAfterCode
 ]
 
 { #category : #private }
+GtMethodDiffElement class >> sourceWithoutProtocolHeader: source [
+	(source beginsWith: '"protocol: ') ifFalse: [ ^ source ].
+	source
+		lineIndicesDo: [ :start :last :end | 
+			^ (last < end and: [ (source at: last) = $" ])
+				ifTrue: [ source allButFirst: end ]
+				ifFalse: [ source ] ].
+	^ source
+]
+
+{ #category : #private }
 GtMethodDiffElement class >> styledTextFor: aViewModel [
 	| sourceText |
 	sourceText := aViewModel sourceText.
@@ -55,9 +135,13 @@ GtMethodDiffElement class >> styledTextFor: aViewModel [
 
 { #category : #private }
 GtMethodDiffElement class >> viewModelFor: aCoder [
-	| viewModel addOns |
+	| viewModel sourceText addOns |
 	viewModel := aCoder asCoderViewModel.
-	viewModel sourceText isEmpty ifTrue: [ ^ viewModel ].
+	sourceText := viewModel sourceText.
+	viewModel
+		allowsFixItActions: (sourceText isNotEmpty
+				and: [ self isInImageSource: sourceText asString forCoder: aCoder ]).
+	sourceText isEmpty ifTrue: [ ^ viewModel ].
 	addOns := viewModel addOns wait.
 	viewModel
 		stylers: addOns stylers;

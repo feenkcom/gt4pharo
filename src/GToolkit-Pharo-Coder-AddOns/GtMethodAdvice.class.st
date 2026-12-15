@@ -207,10 +207,15 @@ GtMethodAdvice >> potentialFilter [
 	^ nil
 ]
 
+{ #category : #private }
+GtMethodAdvice >> shouldStyleFixItUsing: aCriticStyler [
+	^ self includeFixIt and: [ aCriticStyler allowsFixItActions ]
+]
+
 { #category : #styling }
 GtMethodAdvice >> styleFixIt: aNode using: aCriticStyler [
 	| location hoverMarker hoverHighlight fixItAttribute model |
-	self includeFixIt ifFalse: [ ^ self ] ifTrue: [ aCriticStyler ].
+	(self shouldStyleFixItUsing: aCriticStyler) ifFalse: [ ^ self ].
 	location := self fixItLocationFor: aNode.
 	hoverMarker := GtFixItMarkerAttribute new
 			purpose: #'fix-it';
@@ -250,7 +255,8 @@ GtMethodAdvice >> styleFixIt: aNode using: aCriticStyler [
 
 { #category : #styling }
 GtMethodAdvice >> styleHighlight: aNode using: aCriticStyler [
-	(self includeHighlight and: [ self includeFixIt not ]) ifFalse: [ ^ self ].
+	(self includeHighlight and: [ (self shouldStyleFixItUsing: aCriticStyler) not ])
+		ifFalse: [ ^ self ].
 	(self highlightPositionsFor: aNode)
 		do: [ :each | 
 			aCriticStyler
