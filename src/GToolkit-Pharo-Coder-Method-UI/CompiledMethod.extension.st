@@ -16,3 +16,13 @@ CompiledMethod >> gtSourceCodeFor: aView [
 						expanded: true;
 						asExpandedOnlyElement) vFitContentLimited ].
 ]
+
+{ #category : #'*GToolkit-Pharo-Coder-Method-UI' }
+CompiledMethod >> gtViewNodesExplanationWithLinksFor: aView [
+	<gtView>
+	
+	^ aView explicit
+		title: 'Syntax explanation' translated;
+		priority: 35;
+		stencil: [ GtPharoSyntaxExplainer new forMethod: self ].
+]
