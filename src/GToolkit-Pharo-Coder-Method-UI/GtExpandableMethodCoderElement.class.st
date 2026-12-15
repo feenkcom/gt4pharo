@@ -7,6 +7,18 @@ Class {
 	#category : #'GToolkit-Pharo-Coder-Method-UI-! Views'
 }
 
+{ #category : #'instance creation' }
+GtExpandableMethodCoderElement class >> embeddedElementFor: aViewModel id: anEmbeddedId [
+	^ aViewModel asElement
+		id: anEmbeddedId;
+		margin: (BlInsets
+				top: 3
+				right: 10
+				bottom: 10
+				left: 10);
+		yourself
+]
+
 { #category : #private }
 GtExpandableMethodCoderElement >> alignTagsElementBottomRight: aTagsElement [
 	aTagsElement

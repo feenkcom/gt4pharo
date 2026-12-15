@@ -26,6 +26,39 @@ GtPharoMethodExpanderStyler >> initialize [
 	lastIndex := 0.
 ]
 
+{ #category : #visiting }
+GtPharoMethodExpanderStyler >> liveExpanderFor: aMessage receiver: aReceiver [
+	| aMethodClass anAttribute aBuilder aClass aSelfObject aLookupStartClass |
+	aSelfObject := self coderViewModel selfObject.
+	aClass := aSelfObject
+			ifNil: [ self coderViewModel explicitReceiverClass
+					ifNil: [ self coderViewModel coderModel behavior ] ]
+			ifNotNil: [ :theSelfObject | theSelfObject class ].
+	aLookupStartClass := (aReceiver isVariable and: [ aReceiver isSuper ])
+			ifTrue: [ self coderViewModel behavior ifNil: [ aClass ] ]
+			ifFalse: [ aClass ].
+	aMethodClass := GtPharoProgramNode
+			typeOf: aReceiver
+			in: aLookupStartClass
+			bindings: variableBindings.
+	aMethodClass ifNil: [ ^ nil ].
+	(aMethodClass canUnderstand: aMessage selector) ifFalse: [ ^ nil ].
+	anAttribute := GtPharoMethodExpanderAttribute
+			forClass: aMethodClass
+			andSelector: aMessage selector.
+	aBuilder := GtPharoReceiverAndArgumentBindingsBuilder new
+			parentCoderViewModel: coderViewModel;
+			parentEvaluationContext: evaluationContext;
+			parentSelfObjectHolder: coderViewModel selfObjectHolder;
+			parentMessage: aMessage;
+			parentExplicitReceiverClass: self coderViewModel explicitReceiverClass;
+			parentExample: (coderViewModel example ifNil: [ coderViewModel parentExample ]);
+			parentTestCase: (coderViewModel testCase ifNil: [ coderViewModel parentTestCase ]).
+	^ anAttribute
+		argumentBindingsBuilder: aBuilder;
+		yourself
+]
+
 { #category : #private }
 GtPharoMethodExpanderStyler >> nextIndex [
 	^ lastIndex := (lastIndex ifNil: [ 0 ]) + 1
@@ -44,42 +77,24 @@ GtPharoMethodExpanderStyler >> style: aText ast: theAst [
 
 { #category : #visiting }
 GtPharoMethodExpanderStyler >> visitMessage: aMessage [
-	| aMethodClass anAttribute aBuilder aClass aSelfObject aLookupStartClass |
+	| receiver provider attribute position |
 	self visitProgram: aMessage.
-	aMessage parent isNil ifTrue: [ ^ self ].
-	aSelfObject := self coderViewModel selfObject.
-	aClass := aSelfObject
-			ifNil: [ self coderViewModel explicitReceiverClass
-					ifNil: [ self coderViewModel coderModel behavior ] ]
-			ifNotNil: [ :theSelfObject | theSelfObject class ].
-	aLookupStartClass := (aMessage parent receiver isVariable
-			and: [ aMessage parent receiver isSuper ])
-			ifTrue: [ self coderViewModel behavior ifNil: [ aClass ] ]
-			ifFalse: [ aClass ].
-
-	aMethodClass := GtPharoProgramNode
-			typeOf: aMessage parent receiver
-			in: aLookupStartClass
-			bindings: variableBindings.
-
-	aMethodClass ifNil: [ ^ self ].
-	(aMethodClass canUnderstand: aMessage selector) ifFalse: [ ^ self ].
-
-	anAttribute := GtPharoMethodExpanderAttribute
-			forClass: aMethodClass
-			andSelector: aMessage selector.
-	anAttribute id: (GtPharoMethodExpanderId indexed: self nextIndex).
-	aBuilder := GtPharoReceiverAndArgumentBindingsBuilder new
-			parentCoderViewModel: coderViewModel;
-			parentEvaluationContext: evaluationContext;
-			parentSelfObjectHolder: coderViewModel selfObjectHolder;
-			parentMessage: aMessage;
-			parentExplicitReceiverClass: self coderViewModel explicitReceiverClass;
-			parentExample: (coderViewModel example ifNil: [ coderViewModel parentExample ]);
-			parentTestCase: (coderViewModel testCase ifNil: [ coderViewModel parentTestCase ]).
-	anAttribute argumentBindingsBuilder: aBuilder.
+	aMessage parent ifNil: [ ^ self ].
+	receiver := aMessage parent receiver.
+	provider := (receiver isVariable and: [ receiver isSelf ])
+			ifTrue: [ self coderViewModel coderModel attributeNamed: #selfSendExpanderProvider ].
+	attribute := provider
+			ifNil: [ self liveExpanderFor: aMessage receiver: receiver ]
+			ifNotNil: [ :aProvider | 
+				aProvider
+					value: aMessage selector
+					value: [ self liveExpanderFor: aMessage receiver: receiver ]
+					value: [ :anId | GtPharoEmbeddedMethodId forExpanderId: anId ] ].
+	attribute ifNil: [ ^ self ].
+	attribute id: (GtPharoMethodExpanderId indexed: self nextIndex).
+	position := aMessage selectorParts last stopPosition.
 	text
-		attribute: anAttribute
-		from: aMessage selectorParts last stopPosition
-		to: aMessage selectorParts last stopPosition
+		attribute: attribute
+		from: position
+		to: position
 ]

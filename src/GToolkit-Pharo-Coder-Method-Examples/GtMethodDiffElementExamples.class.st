@@ -656,6 +656,33 @@ GtMethodDiffElementExamples >> foldNoiseInReadOnlyDiffPane [
 ]
 
 { #category : #examples }
+GtMethodDiffElementExamples >> historicalExpansionSavesOnTheClassSide [
+	<gtExample>
+	| environment target behavior selector restoredProtocol results |
+	environment := GtPharoDummiesGenerator withPackages: 1 classHierarchy: 1.
+	[ target := environment anyDummyLeafClass realClass.
+	behavior := target classSide.
+	selector := #gtRestoredHistoricalMethod.
+	results := #('gtRestoredHistoricalMethod ^ 1' 'gtRestoredHistoricalMethod ^ 2')
+			collect: [ :source | 
+				| coder element |
+				coder := GtPharoMethodCoder forClass: behavior source: source.
+				element := GtMethodDiffElement
+						historicalMethodPaneFor: coder
+						selector: selector
+						behavior: behavior
+						embeddedId: (GtPharoEmbeddedMethodId indexed: 1).
+				self assert: element textualCoderViewModel save.
+				self assert: (target includesSelector: selector) not.
+				restoredProtocol
+					ifNil: [ restoredProtocol := (behavior >> selector) protocolName ]
+					ifNotNil: [ self assert: (behavior >> selector) protocolName equals: restoredProtocol ].
+				target perform: selector ].
+	self assert: results equals: #(1 2).
+	^ results ] ensure: [ environment removeFromSystem ]
+]
+
+{ #category : #examples }
 GtMethodDiffElementExamples >> identicalSources [
 	<gtExample>
 	| source scripter |
