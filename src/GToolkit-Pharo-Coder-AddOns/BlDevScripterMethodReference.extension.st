@@ -1,6 +1,6 @@
 Extension { #name : #BlDevScripterMethodReference }
 
-{ #category : #'*GToolkit-Pharo-Coder-Method-UI' }
+{ #category : #'*GToolkit-Pharo-Coder-AddOns' }
 BlDevScripterMethodReference >> gtReferenceFor: aView [
 	<gtView>
 	self definition ifNil: [ ^ aView empty ].

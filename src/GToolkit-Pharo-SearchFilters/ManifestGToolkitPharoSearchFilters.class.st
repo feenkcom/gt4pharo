@@ -20,7 +20,7 @@ ManifestGToolkitPharoSearchFilters class >> mustNotDependOn [
 	}
 ]
 
-{ #category : #accessing }
+{ #category : #dependencies }
 ManifestGToolkitPharoSearchFilters class >> mustOnlyDependOn [
 	^ {
 		'AST-Core'.
@@ -36,6 +36,7 @@ ManifestGToolkitPharoSearchFilters class >> mustOnlyDependOn [
 		'GToolkit-Utility-Basic'.
 		'Kernel'.
 		'Kernel-CodeModel'.
+		'Zinc-HTTP'.
 	}
 ]
 
@@ -44,4 +45,9 @@ ManifestGToolkitPharoSearchFilters class >> shouldDependOn [
 	^ { 
 		'GToolkit-SearchFilters'.
 	}
+]
+
+{ #category : #testing }
+ManifestGToolkitPharoSearchFilters class >> shouldValidateBaseline [
+	^ true
 ]

@@ -1,0 +1,32 @@
+Extension { #name : #ZnCharacterEncoder }
+
+{ #category : #'*GToolkit-Pharo-Coder-Method-UI' }
+ZnCharacterEncoder class >> gtViewEncodingIdentifiersFor: aView [
+	<gtView>
+	<gtClassView>
+	^ aView columnedList
+		title: 'Encodings';
+		priority: 9;
+		items: [ self knownEncodingIdentifiers sorted: #yourself ascending ];
+		column: 'Id' text: [ :id | id ];
+		send: [ :id | self newForEncoding: id ];
+		actionStencil: [ :aButton | 
+				GtSpotterDropdownButtonStencil new
+					object: self;
+					tooltip: 'Search character encoders by identifier';
+					id: GtPharoSearchCodeButtonId;
+					objectActOn: [ :anActOnEvent :anItem :theButton | 
+						
+						(anItem isKindOf: ZnCharacterEncoder) ifTrue: [ 
+							| columnedList |
+							columnedList := theButton phlow viewContent 
+								allChildrenBreadthFirstDetect: [ :child | 
+									child isKindOf:  BrColumnedList ] 
+								ifFound: [ :child | child ].
+							columnedList scrollToItem: anItem identifier.
+							columnedList selectOne: (columnedList items indexOf: anItem identifier).
+							
+							anActOnEvent beActed ] ];
+					asElement ]
+			tooltip: 'Search character encoders by identifier'
+]
