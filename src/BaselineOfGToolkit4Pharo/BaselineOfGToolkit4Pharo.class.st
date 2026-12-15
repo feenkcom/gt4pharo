@@ -23,7 +23,9 @@ BaselineOfGToolkit4Pharo >> baseline: spec [
 				baseline: 'GToolkit4Magritte'
 					with: [ spec repository: 'github://feenkcom/gt4magritte:main/src' ];
 				baseline: 'SmaCCRuntime'
-					with: [ spec repository: 'github://j-brant/SmaCC:/src' ].
+					with: [ spec repository: 'github://j-brant/SmaCC:/src' ];
+				baseline: 'Unicode'
+					with: [ spec repository: 'github://feenkcom/pharo-unicode/src' ].
 			spec
 				package: 'GToolkit-Pharo-System'
 					with: [ spec requires: #('GToolkitExamplesEngine') ];
@@ -92,7 +94,8 @@ BaselineOfGToolkit4Pharo >> baseline: spec [
 								'GToolkitCompleter' 
 								'GToolkit-Pharo-Coder-Method' 
 								'GToolkit-Pharo-Parser' 
-								'GToolkit-Pharo-SearchFilters') ];
+								'GToolkit-Pharo-SearchFilters'
+								'Unicode') ];
 				package: 'GToolkit-Pharo-Coder-Method-Examples'
 					with: [ spec
 							requires: #(
