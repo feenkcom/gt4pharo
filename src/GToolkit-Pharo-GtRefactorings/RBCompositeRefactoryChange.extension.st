@@ -14,6 +14,16 @@ RBCompositeRefactoryChange >> gtBasicChangesInto: aCollection [
 ]
 
 { #category : #'*GToolkit-Pharo-GtRefactorings' }
+RBCompositeRefactoryChange >> gtClassesViewFor: aView [
+	<gtView>
+	^ aView forward
+		title: 'By classes';
+		priority: 35;
+		object: [ GtRBClassChangeGroup buildFrom: self ];
+		view: #gtItemsFor:
+]
+
+{ #category : #'*GToolkit-Pharo-GtRefactorings' }
 RBCompositeRefactoryChange >> gtFilter: aBlock [
 	| result newChanges |
 	result := self copy.
@@ -43,6 +53,16 @@ RBCompositeRefactoryChange >> gtIsComposite [
 { #category : #'*GToolkit-Pharo-GtRefactorings' }
 RBCompositeRefactoryChange >> gtIsForSelector: aSymbol [
 	^ changes anySatisfy: [ :each | each gtIsForSelector: aSymbol ]
+]
+
+{ #category : #'*GToolkit-Pharo-GtRefactorings' }
+RBCompositeRefactoryChange >> gtMethodsViewFor: aView [
+	<gtView>
+	^ aView forward
+		title: 'By methods';
+		priority: 36;
+		object: [ GtRBMethodChangeGroup buildFrom: self ];
+		view: #gtItemsFor:
 ]
 
 { #category : #'*GToolkit-Pharo-GtRefactorings' }
