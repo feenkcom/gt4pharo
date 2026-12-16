@@ -39,6 +39,11 @@ GtLocalVersionExamples >> firstLocalRevisionDiff [
 			step
 				exists;
 				// BlLocalVersionAcceptVersionButtonId ].
+	scripter
+		assertStep: [ :step | 
+			step
+				notExists;
+				// #'local-version-element--accept-previous-change' ].
 	^ scripter
 ]
 
@@ -169,4 +174,49 @@ GtLocalVersionExamples >> testPharoBaseMethodHasTimestamp [
 	self assert: timeStamp ~= DateAndTime new.
 	
 	^ localVersion
+]
+
+{ #category : #examples }
+GtLocalVersionExamples >> twoVersionButtonsAcceptTheirRevisions [
+	<gtExample>
+	| method timestamp accepted previous changed version row scripter |
+	method := GtPharoDummyOneObject >> #number.
+	timestamp := method gtChangeRecords first timeStamp.
+	accepted := OrderedCollection new.
+	previous := MockObject new
+			on: #sourceCode respond: 'number' , String cr , '	^ 1';
+			on: #gtLoadWithUndo verify: [ accepted add: #previous ];
+			yourself.
+	changed := MockObject new
+			on: #timeStamp respond: timestamp;
+			on: #sourceCode respond: 'number' , String cr , '	^ 2';
+			on: #timeStamp respond: timestamp;
+			on: #gtLoadWithUndo verify: [ accepted add: #changed ];
+			yourself.
+	version := GtLocalVersion
+			change: changed
+			previousChange: previous
+			currentMethod: method.
+	row := GtLocalVersionElement new
+			localVersion: version;
+			yourself.
+	row expander expand.
+	scripter := BlScripter new
+			extent: 800 @ 400;
+			element: row;
+			yourself.
+	{GtDiffOldTextId -> #'local-version-element--accept-previous-change'.
+		GtDiffNewTextId -> BlLocalVersionAcceptVersionButtonId}
+		do: [ :pair | 
+			| editor button |
+			editor := (row query // pair key) anyOne.
+			button := (row query // pair value) anyOne.
+			self
+				assert: button bounds inSpace left
+				equals: editor bounds inSpace left + editor padding left.
+			self assert: editor bounds inSpace right >= button bounds inSpace right.
+			self assert: editor bounds inSpace bottom <= button bounds inSpace top.
+			scripter clickStep: [ :step | step // pair value ] ].
+	self assert: accepted asArray equals: #(previous changed).
+	^ scripter
 ]
