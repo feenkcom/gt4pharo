@@ -43,6 +43,53 @@ GtLocalVersionExamples >> firstLocalRevisionDiff [
 ]
 
 { #category : #examples }
+GtLocalVersionExamples >> inlineClassCollapseResizesLocalVersion [
+	<gtExample>
+	| method scripter list row expander bar accept collapsedHeight assertControlsAdjacent |
+	method := GtMethodDiffElementExamples >> #ribbonFollowsExpandedCode.
+	scripter := BlScripter new
+			extent: 1000 @ 550;
+			element: (GtInspector createOn: method);
+			yourself.
+	scripter inspectorStep
+		clickOnTabWithName: 'Local versions';
+		assertSelectedTabWithName: 'Local versions';
+		play.
+	list := (scripter element query // BrInfiniteListElement) all
+			detect: [ :each | (each query // GtLocalVersionElement) anyOne notNil ].
+	row := (list query // GtLocalVersionElement) all first.
+	scripter doStep: [ :step | step block: [ row expander expand ] ].
+	expander := ((row query // GtDiffNewTextId) anyOne query
+			// BrInlineExpanderElement) anyOne.
+	bar := (row query // GtDiffButtonsId) anyOne.
+	accept := (row query // BlLocalVersionAcceptVersionButtonId) anyOne.
+	assertControlsAdjacent := [ self
+			assert: accept bounds inSpace top
+			equals: bar bounds inSpace bottom ].
+	collapsedHeight := row height.
+	assertControlsAdjacent value.
+	scripter
+		clickStep: [ :step | 
+			step
+				// GtDiffNewTextId;
+				// expander id;
+				onTopMost ].
+	self assert: expander isExpanded.
+	self assert: row height > collapsedHeight.
+	assertControlsAdjacent value.
+	scripter
+		clickStep: [ :step | 
+			step
+				// GtDiffNewTextId;
+				// expander id;
+				onTopMost ].
+	self assert: expander isCollapsed.
+	self assert: row height equals: collapsedHeight.
+	assertControlsAdjacent value.
+	^ scripter
+]
+
+{ #category : #examples }
 GtLocalVersionExamples >> localRevisionInspectorDiffs [
 	<gtExample>
 	| method earlierRecord version scripter |
