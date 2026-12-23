@@ -39,16 +39,14 @@ GtRBAddMethodToClassNamedChange >> compile: aString inBehaviorNamed: aBehaviorNa
 	isMeta := isMetaClass.
 	className := aBehaviorName.
 	self protocols: aProtocol.
-	source := aString.
-	controller := nil
+	source := aString
 ]
 
 { #category : #compiling }
 GtRBAddMethodToClassNamedChange >> compile: aString protocol: aProtocol isMeta: isMetaClass [
 	isMeta := isMetaClass.
 	self protocols: aProtocol.
-	source := aString.
-	controller := nil
+	source := aString
 ]
 
 { #category : #compiling }

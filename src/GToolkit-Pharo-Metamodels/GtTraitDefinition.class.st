@@ -130,7 +130,7 @@ GtTraitDefinition >> comment: aGtCommentDefinition [
 
 { #category : #'api - accepting' }
 GtTraitDefinition >> createBehaviorChange [
-	^ RBAddTraitChange definition: self asDefinitionString
+	^ GtRBAddClassChange definitionString: self asDefinitionString
 ]
 
 { #category : #'api - accepting' }
