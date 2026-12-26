@@ -118,3 +118,9 @@ GtPharoStreamingMethodsCoderViewModel >> shouldHaveHeaderByDefault: anObject [
 
 	shouldHaveHeaderByDefault := anObject
 ]
+
+{ #category : #accessing }
+GtPharoStreamingMethodsCoderViewModel >> viewModelForCompiledMethod: aCompiledMethod [
+	^ self
+		privateFetchCoderViewModelFor: (streamingCodersModel privateFetchCoderFor: aCompiledMethod)
+]

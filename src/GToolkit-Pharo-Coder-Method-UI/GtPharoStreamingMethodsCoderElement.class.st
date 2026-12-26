@@ -269,35 +269,31 @@ GtPharoStreamingMethodsCoderElement >> onScrollTargetChanged: anAnnouncement [
 
 { #category : #'private - event handling' }
 GtPharoStreamingMethodsCoderElement >> onStreamingCodersChanged: anAnnouncement [
-	listItemsProvider stream: streamingCodersViewModel coderViewModelsStream
+	self updateListItems
 ]
 
 { #category : #'api - streaming coders view model' }
 GtPharoStreamingMethodsCoderElement >> onStreamingCodersViewModelChanged [
-
 	"Is sent when a new streamingCodersViewModel is assigned to the receiver.
 	Note: #onStreamingCodersViewModelChanged is sent before #subscribeToStreamingCodersViewModel
 	which means that if you perform any operation that triggers an announcement it will be ignored because the receiver
 	didn't get a chance to subscribe to any announcement. Override #onPostStreamingCodersViewModelChanged if you
 	wish to perform an operation that requires an announcement, but keep in mind that this is not the most efficient way"
 
-	<generatedFrom:
-	#'TGtRobocoderWithObjectTraitTemplate>>#onObjectChangedTemplate'>
-
+	<generatedFrom: #'TGtRobocoderWithObjectTraitTemplate>>#onObjectChangedTemplate'>
 	BlFrameTelemetry
 		time: [ 'Build filters widget' ]
 		during: [ self buildFilterAndIndicator ].
 
-	GtPharoStreamingMethodsChangedSignal new 
+	GtPharoStreamingMethodsChangedSignal new
 		element: self;
 		scrollTarget: streamingCodersViewModel scrollTarget;
 		emit.
 
-	listItemsProvider stream:
-		streamingCodersViewModel coderViewModelsStream.
-		
-	streamingCodersViewModel hasScrollTarget ifTrue: [ 
-		self updateScrollTarget: streamingCodersViewModel scrollTarget ]
+	self updateListItems.
+
+	streamingCodersViewModel hasScrollTarget
+		ifTrue: [ self updateScrollTarget: streamingCodersViewModel scrollTarget ]
 ]
 
 { #category : #initialization }
@@ -309,6 +305,13 @@ GtPharoStreamingMethodsCoderElement >> preloadAmount [
 GtPharoStreamingMethodsCoderElement >> preloadAmount: aNumber [
 	preloadAmount := aNumber.
 	listItemsProvider preloadAmount: preloadAmount
+]
+
+{ #category : #'private - updating' }
+GtPharoStreamingMethodsCoderElement >> scrollToTarget: aScrollTarget [
+	^ list
+		scrollToItemSuchThat: [ :eachItem | aScrollTarget applicableTo: eachItem ]
+		offset: 0
 ]
 
 { #category : #accessing }
@@ -358,18 +361,25 @@ GtPharoStreamingMethodsCoderElement >> updateCodersFilters: anEvent [
 	streamingCodersViewModel streamingCodersModel additionalFilters: filters
 ]
 
+{ #category : #'private - updating' }
+GtPharoStreamingMethodsCoderElement >> updateListItems [
+	| aMethodsCoder aViewModelsStream |
+	aMethodsCoder := streamingCodersViewModel streamingCodersModel.
+	aViewModelsStream := streamingCodersViewModel coderViewModelsStream.
+	aMethodsCoder hasBehavior
+		ifTrue: [ listItemsProvider
+				stream: aViewModelsStream
+				scrollbarItemCountFrom: aMethodsCoder itemsStream ]
+		ifFalse: [ listItemsProvider stream: aViewModelsStream ]
+]
+
 { #category : #'private - update' }
 GtPharoStreamingMethodsCoderElement >> updateScrollTarget: aScrollTarget [
-	
 	| aPromise |
-	aPromise := list 
-		scrollToItemSuchThat: [ :eachItem | 
-			aScrollTarget applicableTo: eachItem ]
-		offset: 0.
-	
-	GtPharoStreamingMethodsScrollToTargetSignal new 
+	aPromise := self scrollToTarget: aScrollTarget.
+	GtPharoStreamingMethodsScrollToTargetSignal new
 		element: self;
 		scrollTarget: aScrollTarget;
 		promise: aPromise;
-		emit.
+		emit
 ]

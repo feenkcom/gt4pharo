@@ -14,6 +14,12 @@ GtPharoMethodCoderViewModelScrollTarget >> applicableTo: aCoderViewModel [
 		and: [ aCoderViewModel selector = selector ])
 ]
 
+{ #category : #testing }
+GtPharoMethodCoderViewModelScrollTarget >> applicableToCompiledMethod: aCompiledMethod [
+	^ (aCompiledMethod methodClass name sameContentAs: behaviorName)
+		and: [ aCompiledMethod selector = selector ]
+]
+
 { #category : #accessing }
 GtPharoMethodCoderViewModelScrollTarget >> behaviorName [
 
