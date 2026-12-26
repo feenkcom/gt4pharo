@@ -64,7 +64,7 @@ Behavior >> gtCoderStreamingMethodsFor: aView context: aPhlowContext [
 	^ view
 		actionStencil: [ :aBrTab | GtPharoCoderUIUtility newExamplesDropdownButtonForViewModel: anExampleViewModel ];
 		actionStencil: [ :aBrTab | GtPharoCoderUIUtility newTestsDropdownButtonForViewModel: aTestSuiteViewModel ];
-		stencil: [ GtPharoStreamingMethodsCoderElement new
+		stencil: [ GtPharoClassMethodsCoderElement new
 				streamingCodersViewModel: aMethodsCoderViewModel ];
 		actionStencil: [ :aButton | 
 				GtSpotterDropdownButtonStencil new
