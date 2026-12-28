@@ -701,6 +701,38 @@ GtMethodDiffElementExamples >> identicalSources [
 ]
 
 { #category : #examples }
+GtMethodDiffElementExamples >> inheritanceButtonsOnHistoricalSource [
+	<gtExample>
+	| before after scripter |
+	before := 'initialize' , String cr , ' super initialize'.
+	after := (GtMethodDiffElement >> #initialize) sourceCode.
+	scripter := BlScripter new
+			extent: 800 @ 400;
+			element: (GtMethodDiffElement
+					forClass: GtMethodDiffElement
+					from: before
+					to: after);
+			yourself.
+	{GtDiffOldTextId -> before.
+		GtDiffNewTextId -> after}
+		do: [ :pane | 
+			scripter
+				checkStep: [ :step | 
+					step
+						// pane key;
+						do: [ :editor | self assert: editor textualCoderViewModel sourceText asString equals: pane value ] ].
+			scripter
+				checkStep: [ :step | 
+					step
+						// pane key;
+						// GtPharoMethodCoderOverridingOverriddenElement;
+						do: [ :button | 
+							self assert: button visibility equals: BlVisibility visible.
+							self assert: button children isNotEmpty ] ] ].
+	^ scripter
+]
+
+{ #category : #examples }
 GtMethodDiffElementExamples >> inlineExpanders [
 	<gtExample>
 	| before after scripter |
