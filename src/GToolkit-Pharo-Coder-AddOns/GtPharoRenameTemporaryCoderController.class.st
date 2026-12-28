@@ -77,39 +77,28 @@ GtPharoRenameTemporaryCoderController >> includesRefactoringsPreview [
 
 { #category : #private }
 GtPharoRenameTemporaryCoderController >> installRelatedCoders [
-	| anAnnouncement originalSource |
+	| anAnnouncement anAttributeStencil |
 	anAnnouncement := GtCoderRenameTemporaryRequestedAnnouncement new
 			variableName: self originalName.
 	sourceCoderViewModel coderModel notifyAndAnnounce: anAnnouncement.
 	relatedCoders := anAnnouncement interestedCoders
 			reject: [ :each | each == sourceCoderViewModel coderModel ].
 	relatedRenameAttributes := OrderedCollection new.
-	originalSource := sourceCoderViewModel sourceText
-			from: originalNode startPosition
-			to: originalNode stopPosition.
+	anAttributeStencil := GtPharoRenameVariableAttributesStencil new
+			variableModel: variableModel.
 	relatedCoders
 		do: [ :eachCoder | 
 			eachCoder
 				implicitVariableReferencesTo: self originalName
 				do: [ :eachNode | 
 					| anAttribute |
-					anAttribute := GtRenamePreviewAttribute new text: originalSource.
+					anAttribute := anAttributeStencil
+							replacingAttributeWith: [ :aPiece :anEditorElement | GtPharoRenameVariableOccurrenceElement new variableModel: variableModel ].
 					(eachCoder currentSourceText
 						from: eachNode startPosition
 						to: eachNode stopPosition) attributes: {anAttribute}.
 					relatedRenameAttributes add: anAttribute ].
-			eachCoder sourceChangedTo: eachCoder currentSourceText ].
-	variableModel announcer
-		when: GtPharoRenameVariableNameChanged
-		send: #onGtPharoRenameVariableNameChanged:
-		to: self
-]
-
-{ #category : #announcements }
-GtPharoRenameTemporaryCoderController >> onGtPharoRenameVariableNameChanged: anAnnouncement [
-	anAnnouncement variableModel = variableModel ifFalse: [ ^ self ].
-	relatedRenameAttributes
-		do: [ :each | each updateText: anAnnouncement currentName asRopedText ]
+			eachCoder sourceChangedTo: eachCoder currentSourceText ]
 ]
 
 { #category : #'event handling' }
