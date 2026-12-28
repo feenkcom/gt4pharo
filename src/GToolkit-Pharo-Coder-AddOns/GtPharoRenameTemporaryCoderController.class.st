@@ -5,7 +5,7 @@ There are no refactorings to preview. Enter applies the rename, see {{gtMethod:G
 
 # Examples
 {{gtExample:GtPharoRenameVariableModelRustEditorExamples>>#rustScripterEditorWithTempReceiverMethod_enterAppliesRename | codeExpanded=false | previewExpanded | previewHeight=400}}
-{{gtExample:LePharoSnippetExamples>>#renameImplicitVariableAcrossLepiterPage | codeExpanded=false | previewExpanded | previewHeight=400}}
+{{gtExample:LePharoSnippetByScripterExamples>>#renameImplicitVariableAcrossLepiterPage | codeExpanded=false | previewExpanded | previewHeight=400}}
 "
 Class {
 	#name : #GtPharoRenameTemporaryCoderController,
