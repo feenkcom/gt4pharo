@@ -139,6 +139,8 @@ GtMethodDiffElement class >> styledTextFor: aViewModel [
 { #category : #private }
 GtMethodDiffElement class >> viewModelFor: aCoder [
 	| viewModel sourceText addOns |
+	(self inImageMethodForCoder: aCoder)
+		ifNotNil: [ :method | aCoder selector ifNil: [ aCoder selector: method selector ] ].
 	viewModel := aCoder asCoderViewModel.
 	sourceText := viewModel sourceText.
 	viewModel
