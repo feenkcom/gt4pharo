@@ -1000,32 +1000,53 @@ GtPharoMethodCoderByScripterExamples >> checkFor: aScripterOrStep numberfOfTextA
 { #category : #utilities }
 GtPharoMethodCoderByScripterExamples >> checkFor: aScripterOrStep refactoringPreviewButtonExists: doesExist [
 	<gtExample>
-	| aCheck |
-
-	aCheck := aScripterOrStep check
-		id: GtSourceCoderEditorId;
-		onBreadthFirstChildOfClass: GtRefactoringsInDropdownPreviewElement.
-
 	doesExist
-		ifTrue: [
-			aCheck
+		ifTrue: [ (aScripterOrStep check
+				id: GtSourceCoderEditorId;
+				onBreadthFirstChildOfClass: GtRefactoringsInDropdownPreviewElement)
 				exists;
-				label: 'Check refactoring preview button exists' ]
-		ifFalse: [
-			aCheck
-				notExists;
-				label: 'Check refactoring preview button does not exist' ].
+				label: 'Check refactoring preview button exists';
+				play.
 
-	aCheck play
+			GtPharoCoderSettings displayNewRenameImplementationContextMenuItem
+				ifTrue: [ aScripterOrStep check
+						id: GtSourceCoderEditorId;
+						// #'variable-refactorings-preview';
+						satisfies: [ :anElement | anElement visibility isVisible ];
+						label: 'Check refactoring preview button is visible';
+						play ] ]
+		ifFalse: [ GtPharoCoderSettings displayNewRenameImplementationContextMenuItem
+				ifTrue: [ (aScripterOrStep check
+						id: GtSourceCoderEditorId;
+						onBreadthFirstChildOfClass: GtRefactoringsInDropdownPreviewElement)
+						exists;
+						label: 'Check refactoring preview button does not exist';
+						play.
+					aScripterOrStep check
+						id: GtSourceCoderEditorId;
+						// #'variable-refactorings-preview';
+						satisfies: [ :anElement | anElement visibility isHidden ];
+						label: 'Check refactoring preview button is hidden';
+						play ]
+				ifFalse: [ (aScripterOrStep check
+						id: GtSourceCoderEditorId;
+						onBreadthFirstChildOfClass: GtRefactoringsInDropdownPreviewElement)
+						notExists;
+						label: 'Check refactoring preview button does not exist';
+						play ] ]
 ]
 
 { #category : #utilities }
 GtPharoMethodCoderByScripterExamples >> checkFor: aScripterOrStep renameEditorExists: doesExist [
-	| aCheck |
+	| aCheck anEditorClass |
 
+	anEditorClass := GtPharoCoderSettings displayNewRenameImplementationContextMenuItem 
+		ifTrue: [ GtPharoRenameVariableEditorElement ] 
+		ifFalse: [ GtRenameEditor ].
+	
 	aCheck := aScripterOrStep check
 		id: GtSourceCoderEditorId;
-		onBreadthFirstChildOfClass: GtRenameEditor.
+		onBreadthFirstChildOfClass: anEditorClass.
 
 	doesExist
 		ifTrue: [

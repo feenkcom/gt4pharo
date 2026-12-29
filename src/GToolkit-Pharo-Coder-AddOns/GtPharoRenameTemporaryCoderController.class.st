@@ -1,31 +1,40 @@
 "
-I rename a temporary variable or an argument of a method or a block in a coder. Only the occurrences that are defined by the same scope are renamed, a variable of a nested scope with the same name is a different variable, see {{gtMethod:GtPharoRenameTemporaryCoderController>>#otherRenameIntervals}}. The new name must not be a reserved name, a variable that is visible in the scope, or a variable of the class, see {{gtMethod:GtPharoRenameTemporaryCoderController>>#forbiddenNames}}.
+I rename a temporary variable or an argument of a method or a block in a coder. Only occurrences in the same scope are renamed; a variable shadowed by a nested scope is different, see {{gtMethod:GtPharoRenameTemporaryCoderController>>#otherRenameIntervals}}. For an implicit variable in a Lepiter snippet, I notify the page and rename matching references in its other snippets, see {{gtMethod:GtPharoRenameTemporaryCoderController>>#installRelatedCoders}}. The new name must not be reserved, visible in the variable's scope, or used by the class, see {{gtMethod:GtPharoRenameTemporaryCoderController>>#forbiddenNames}}.
 
-There are no refactorings, so there is no refactorings preview. Enter replaces the text of all occurrences in the source of the coder, see {{gtMethod:GtPharoRenameTemporaryCoderController>>#acceptRename}}. Escape cancels the rename. Until then the source is not changed. I replace the rename of a temporary variable that is implemented by {{gtClass:GtCoderViewModelRenameAction}}. See {{gtMethod:GtPharoSourceCoder>>#renameNewNode:in:documentId:for:}}.
+There are no refactorings to preview. Enter applies the rename, see {{gtMethod:GtPharoRenameTemporaryCoderController>>#acceptRename}}. Escape cancels it. Until acceptance the source is unchanged. I replace the temporary variable rename implemented by {{gtClass:GtCoderViewModelRenameAction}}. See {{gtMethod:GtPharoSourceCoder>>#renameNewNode:in:documentId:for:}}.
 
-# Example
+# Examples
 {{gtExample:GtPharoRenameVariableModelRustEditorExamples>>#rustScripterEditorWithTempReceiverMethod_enterAppliesRename | codeExpanded=false | previewExpanded | previewHeight=400}}
+{{gtExample:LePharoSnippetByScripterExamples>>#renameImplicitVariableAcrossLepiterPage | codeExpanded=false | previewExpanded | previewHeight=400}}
 "
 Class {
 	#name : #GtPharoRenameTemporaryCoderController,
 	#superclass : #GtPharoRenameVariableCoderController,
+	#instVars : [
+		'relatedCoders',
+		'relatedRenameAttributes'
+	],
 	#category : #'GToolkit-Pharo-Coder-AddOns-Refactoring - Method New'
 }
 
 { #category : #actions }
 GtPharoRenameTemporaryCoderController >> acceptRename [
-	"Replace the text of all occurrences. Nothing happens if the new name is not valid."
-
 	| aNewSource |
 	variableModel isModified ifFalse: [ ^ self uninstall ].
 	variableModel isValid ifFalse: [ ^ self ].
-
 	aNewSource := self sourceAfterRename.
 	self uninstall.
 	sourceCoderViewModel
 		sourceText: aNewSource asRopedText
 		from: self
-		synchronously: true
+		synchronously: true.
+	relatedCoders
+		ifNotNil: [ :coders | 
+			coders
+				do: [ :each | 
+					each
+						renameImplicitTemporary: variableModel originalName
+						to: variableModel currentName ] ]
 ]
 
 { #category : #hooks }
@@ -37,13 +46,14 @@ GtPharoRenameTemporaryCoderController >> createRefactoringsStencil [
 
 { #category : #hooks }
 GtPharoRenameTemporaryCoderController >> forbiddenNames [
-	"The new name must not be a reserved name, the name of a variable that is visible in the scope of the variable, or the name of a variable of the class."
+	"The new name must not be reserved, visible in the variable's scope, or used by the class."
 
-	| aDefiner someParents someNames aBehavior |
+	| aDefiner aScope someParents someNames aBehavior |
 	aDefiner := originalNode whoDefines.
-	someParents := aDefiner allParents.
+	aScope := aDefiner ifNil: [ originalNode topParent ].
+	someParents := aDefiner ifNil: [ #() ] ifNotNil: [ aDefiner allParents ].
 	someNames := Set withAll: self reservedNames.
-	aDefiner
+	aScope
 		withAllNodesDo: [ :each | each isVariable ifTrue: [ someNames add: each source ] ].
 	originalNode topParent
 		withAllNodesDo: [ :each | 
@@ -65,6 +75,32 @@ GtPharoRenameTemporaryCoderController >> includesRefactoringsPreview [
 	^ false
 ]
 
+{ #category : #private }
+GtPharoRenameTemporaryCoderController >> installRelatedCoders [
+	| anAnnouncement anAttributeStencil |
+	anAnnouncement := GtCoderRenameTemporaryRequestedAnnouncement new
+			variableName: self originalName.
+	sourceCoderViewModel coderModel notifyAndAnnounce: anAnnouncement.
+	relatedCoders := anAnnouncement interestedCoders
+			reject: [ :each | each == sourceCoderViewModel coderModel ].
+	relatedRenameAttributes := OrderedCollection new.
+	anAttributeStencil := GtPharoRenameVariableAttributesStencil new
+			variableModel: variableModel.
+	relatedCoders
+		do: [ :eachCoder | 
+			eachCoder
+				implicitVariableReferencesTo: self originalName
+				do: [ :eachNode | 
+					| anAttribute |
+					anAttribute := anAttributeStencil
+							replacingAttributeWith: [ :aPiece :anEditorElement | GtPharoRenameVariableOccurrenceElement new variableModel: variableModel ].
+					(eachCoder currentSourceText
+						from: eachNode startPosition
+						to: eachNode stopPosition) attributes: {anAttribute}.
+					relatedRenameAttributes add: anAttribute ].
+			eachCoder sourceChangedTo: eachCoder currentSourceText ]
+]
+
 { #category : #'event handling' }
 GtPharoRenameTemporaryCoderController >> onGtPharoRenameVariableRefactoringsPreviewRequested: anAnnouncement [
 	anAnnouncement variableModel = variableModel ifFalse: [ ^ self ].
@@ -74,12 +110,13 @@ GtPharoRenameTemporaryCoderController >> onGtPharoRenameVariableRefactoringsPrev
 
 { #category : #hooks }
 GtPharoRenameTemporaryCoderController >> otherRenameIntervals [
-	"Only the occurrences that are defined by the same scope are renamed, a variable of a nested scope that has the same name is a different variable."
+	"Rename occurrences in the same scope. An unbound snippet variable uses the snippet root as its search scope."
 
-	| aDefiner someIntervals |
+	| aDefiner aScope someIntervals |
 	aDefiner := originalNode whoDefines.
+	aScope := aDefiner ifNil: [ originalNode topParent ].
 	someIntervals := OrderedCollection new.
-	aDefiner
+	aScope
 		withAllNodesDo: [ :each | 
 			(each ~~ originalNode
 				and: [ each isVariable
@@ -101,8 +138,7 @@ GtPharoRenameTemporaryCoderController >> reservedNames [
 { #category : #installation }
 GtPharoRenameTemporaryCoderController >> safelyInstall [
 	super safelyInstall.
-
-	"There are no refactorings to preview, the request to display them applies the rename."
+	originalNode whoDefines ifNil: [ self installRelatedCoders ].
 	variableModel announcer
 		when: GtPharoRenameVariableRefactoringsPreviewRequested
 		send: #onGtPharoRenameVariableRefactoringsPreviewRequested:
@@ -126,4 +162,15 @@ GtPharoRenameTemporaryCoderController >> sourceAfterRename [
 						nextPutAll: variableModel currentName.
 					aPosition := eachInterval last + 1 ].
 			aStream nextPutAll: (aSource copyFrom: aPosition to: aSource size) ]
+]
+
+{ #category : #private }
+GtPharoRenameTemporaryCoderController >> uninstall [
+	super uninstall.
+	relatedCoders ifNil: [ ^ self ].
+	relatedCoders
+		do: [ :eachCoder | 
+			eachCoder currentSourceText
+				clearAttributes: [ :eachAttribute | relatedRenameAttributes includes: eachAttribute ].
+			eachCoder sourceChangedTo: eachCoder currentSourceText ]
 ]

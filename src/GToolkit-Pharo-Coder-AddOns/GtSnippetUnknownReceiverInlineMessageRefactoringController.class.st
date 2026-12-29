@@ -9,6 +9,11 @@ Class {
 	#category : #'GToolkit-Pharo-Coder-AddOns-Refactoring - Method'
 }
 
+{ #category : #api }
+GtSnippetUnknownReceiverInlineMessageRefactoringController >> addedReturn [
+	^ returnLocation notNil
+]
+
 { #category : #'as yet unclassified' }
 GtSnippetUnknownReceiverInlineMessageRefactoringController >> compileSnippetMethodIn: model [
 	| cls ast source needsReturn |
@@ -33,17 +38,6 @@ GtSnippetUnknownReceiverInlineMessageRefactoringController >> createRefactoringM
 	self compileSnippetMethodIn: model.
 	self modelUpdater cull: model.
 	^ model
-]
-
-{ #category : #'as yet unclassified' }
-GtSnippetUnknownReceiverInlineMessageRefactoringController >> finishRefactoring: refactoring [
-	| newText |
-	super finishRefactoring: refactoring.
-	newText := self refactoredSnippetCodeFrom: refactoring.
-	self sourceCoderViewModel
-		sourceText: newText asRopedText
-		from: self
-		synchronously: false
 ]
 
 { #category : #'as yet unclassified' }
@@ -73,6 +67,9 @@ GtSnippetUnknownReceiverInlineMessageRefactoringController >> initialize [
 { #category : #executing }
 GtSnippetUnknownReceiverInlineMessageRefactoringController >> refactoring [
 	| refactoring model |
+	returnLocation := nil.
+	getterSelectors removeAll.
+	setterSelectors removeAll.
 	model := self createRefactoringModel.
 
 	refactoring := self refactoringClass
@@ -92,7 +89,7 @@ GtSnippetUnknownReceiverInlineMessageRefactoringController >> refactoring [
 	refactoring
 		setOption: #implementorToInline
 		toUse: [ :ref :classes | classes detect: [ :each | each realClass = self implementor ] ifNone: [ nil ] ].
-	^ refactoring
+	^ GtInlineSnippetRefactoring new inline: refactoring for: self
 ]
 
 { #category : #'as yet unclassified' }

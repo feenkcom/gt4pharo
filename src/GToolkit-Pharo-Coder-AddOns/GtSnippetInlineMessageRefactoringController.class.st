@@ -12,6 +12,11 @@ Class {
 	#category : #'GToolkit-Pharo-Coder-AddOns-Refactoring - Method'
 }
 
+{ #category : #api }
+GtSnippetInlineMessageRefactoringController >> addedReturn [
+	^ returnLocation notNil
+]
+
 { #category : #accessing }
 GtSnippetInlineMessageRefactoringController >> compileSnippetMethodIn: model [
 	| cls ast source needsReturn |
@@ -57,14 +62,35 @@ GtSnippetInlineMessageRefactoringController >> initialize [
 	getterSelectors := Dictionary new
 ]
 
+{ #category : #api }
+GtSnippetInlineMessageRefactoringController >> inlinedSource [
+	| refactoring |
+	refactoring := self refactoring.
+	refactoring primitiveExecute.
+	^ refactoring changes changes last newSource
+]
+
 { #category : #accessing }
 GtSnippetInlineMessageRefactoringController >> messageNode: aGtPharoMessageSendNode [
 	messageNode := aGtPharoMessageSendNode
 ]
 
+{ #category : #api }
+GtSnippetInlineMessageRefactoringController >> previewDisplaysImmediately [
+	^ true
+]
+
+{ #category : #api }
+GtSnippetInlineMessageRefactoringController >> previewPosition [
+	^ messageNode message selectorParts last stopPosition
+]
+
 { #category : #accessing }
 GtSnippetInlineMessageRefactoringController >> refactoring [
 	| model refactoring |
+	returnLocation := nil.
+	getterSelectors removeAll.
+	setterSelectors removeAll.
 	model := self createSnippetRefactoringModel.
 	refactoring := ((messageNode receiver isSelf
 			or: [ messageNode receiver isSuper ])
@@ -83,7 +109,7 @@ GtSnippetInlineMessageRefactoringController >> refactoring [
 			toUse: [ :ref :classes | classes detect: [ :each | each realClass = implementorClass ] ifNone: [ nil ] ];
 		setOption: #inlineExpression toUse: [ :ref :msg | false ];
 		setOption: #shouldNotCreateExtraBindings toUse: [ :ref :string | false ].
-	^ refactoring
+	^ GtInlineSnippetRefactoring new inline: refactoring for: self
 ]
 
 { #category : #accessing }
@@ -92,25 +118,18 @@ GtSnippetInlineMessageRefactoringController >> refactoringName [
 ]
 
 { #category : #executing }
-GtSnippetInlineMessageRefactoringController >> removeReturn: model [
-	| cls ast |
-	cls := model classFor: self snippetClass.
-	ast := (cls methodFor: self snippetSelector) ast.
-	(ast body statements notEmpty and: [ ast body statements last isReturn ])
-		ifFalse: [ ^ self ].
-	ast body statements last replaceWith: ast body statements last value copy.
-	cls compile: ast formattedCode classified: #accessing
-]
-
-{ #category : #executing }
 GtSnippetInlineMessageRefactoringController >> safelyExecute [
 	| refactoring |
 	refactoring := self refactoring.
-	[ refactoring primitiveExecute.
-	returnLocation ifNotNil: [ self removeReturn: refactoring model ] ]
-		on: RBRefactoringError
-		do: [ :ex | ^ self inform: ex messageText ].
-	self setText: (self refactoredSnippetCodeFrom: refactoring)
+	refactoring primitiveExecute.
+	refactoring changes changes size = 1
+		ifTrue: [ ^ self setText: refactoring changes changes last newSource ].
+	self preventSave.
+	sourceCoderViewModel selectNone.
+	self
+		addRefactoringChangesPreview: refactoring
+		at: self previewPosition
+		whenComplete: [ :event | self finishRefactoring: refactoring ]
 ]
 
 { #category : #private }
