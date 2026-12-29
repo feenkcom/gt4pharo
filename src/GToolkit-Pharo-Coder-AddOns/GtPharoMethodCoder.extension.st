@@ -1522,18 +1522,17 @@ GtPharoMethodCoder >> inlinedPlaygroundSourceForReceiver: varName for: anElement
 			parse: source
 			startingAt: GtPharoParser startingStateForStatement.
 	coder := GtPharoSnippetCoder forSource: source.
-	(GtSnippetInlineMessageRefactoringController new
-		messageNode: tree value;
-		implementorClass: self behavior;
-		snippetClass: nil class;
-		modelUpdater: [ :model | 
-			self isModified
-				ifTrue: [ (model classFor: self behavior)
-						compile: self currentSourceText asString
-						classified: #accessing ] ];
-		sourceCoderViewModel: coder asCoderViewModel;
-		documentId: coder asCoderViewModel documentId) executeIn: anElement.
-	source := coder currentSourceString.
+	source := (GtSnippetInlineMessageRefactoringController new
+			messageNode: tree value;
+			implementorClass: self behavior;
+			snippetClass: nil class;
+			modelUpdater: [ :model | 
+				self isModified
+					ifTrue: [ (model classFor: self behavior)
+							compile: self currentSourceText asString
+							classified: #accessing ] ];
+			sourceCoderViewModel: coder asCoderViewModel;
+			documentId: coder asCoderViewModel documentId) inlinedSource.
 	editable := SmaCCString on: source.
 	tree := GtPharoParser
 			parse: source

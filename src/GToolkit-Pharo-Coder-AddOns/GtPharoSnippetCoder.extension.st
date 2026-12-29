@@ -153,7 +153,7 @@ GtPharoSnippetCoder >> addInlineMethodFor: aNode to: coderAddOns from: aCoderVie
 { #category : #'*GToolkit-Pharo-Coder-AddOns' }
 GtPharoSnippetCoder >> addInlineMethodFor: aNode to: coderAddOns from: aCoderViewModel priority: aPriority context: aBuildContext [
 	<return: #Boolean>
-	| class selector |
+	| class selector impls |
 	aNode isMessageSend ifFalse: [ ^ false ].
 	selector := aNode selector.
 	class := aNode receiver isSuper
@@ -162,6 +162,9 @@ GtPharoSnippetCoder >> addInlineMethodFor: aNode to: coderAddOns from: aCoderVie
 					typeOf: aNode receiver
 					in: self behavior
 					bindings: aCoderViewModel compositeVariableBindings ].
+	class
+		ifNil: [ impls := GtPharoIndex current implementersOf: selector.
+			impls size = 1 ifTrue: [ class := impls anyOne methodClass ] ].
 	class
 		ifNil: [ ^ self
 				addInlineMethodUnknownReceiverFor: aNode
