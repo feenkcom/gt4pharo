@@ -6,8 +6,8 @@
 		"github://feenkcom/gtoolkit-examples/src" : "v0.8.168",
 		"github://feenkcom/gtoolkit-completer/src" : "v0.9.245",
 		"github://feenkcom/pharo-futures/src" : "v0.6.175",
-		"github://feenkcom/gtoolkit-coder/src" : "v0.9.349",
+		"github://feenkcom/gtoolkit-coder/src" : "v0.9.350",
 		"github://feenkcom/pharo-unicode/src" : "6009624954a01d2febc984c854581e02834c2d2b",
-		"github://feenkcom/gtoolkit-inspector/src" : "v0.9.440"
+		"github://feenkcom/gtoolkit-inspector/src" : "v0.9.441"
 	}
 }
